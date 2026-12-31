@@ -7,8 +7,8 @@
   "trailingSlash": true,
   "rewrites": [
     { "source": "/movie/(.*)", "destination": "/movie/index.html" },
-    { "source": "/series/:path+", "destination": "/series/index.html" },
+    { "source": "/series/(.*)", "destination": "/series/index.html" },
     { "source": "/download/movie/(.*)", "destination": "/download/movie/index.html" },
-    { "source": "/download/episode/:path+", "destination": "/download/episode/index.html" }
+    { "source": "/download/episode/(.*)", "destination": "/download/episode/index.html" }
   ]
 }
