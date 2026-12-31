@@ -40,7 +40,7 @@ export function MovieForm({
         <h2 className="mb-5 font-display text-base font-bold text-white">Basic Information</h2>
         <div className="grid gap-5 sm:grid-cols-2">
           <Field label="Title *">
-            <input name="title" required defaultValue={movie?.title ?? ""} placeholder="e.g. Shadows of Dhaka" className={fieldClass} />
+            <input name="title" required defaultValue={movie?.title ?? ""} placeholder="e.g. Movie title" className={fieldClass} />
           </Field>
           <Field label="Slug (auto-generated if empty)" hint="Used in the public URL: /movie/your-slug">
             <input name="slug" defaultValue={movie?.slug ?? ""} placeholder="shadows-of-dhaka" className={fieldClass} />

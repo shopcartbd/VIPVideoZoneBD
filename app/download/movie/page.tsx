@@ -5,7 +5,6 @@ import { PageError, PageLoading, PageNotFound } from "@/components/page-states";
 import { getActiveAdvertisements } from "@/lib/ads";
 import { getMovieBySlug } from "@/lib/data";
 import { getPublicDownloadSettings } from "@/lib/download-settings";
-import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { useAsyncData, usePathParam } from "@/lib/use-async";
 
 export default function MovieDownloadPage() {
@@ -43,7 +42,6 @@ export default function MovieDownloadPage() {
       downloadsEnabled={settings.adEnabled}
       countdown={settings.countdown}
       advertisements={advertisements}
-      demoPlaceholder={!isSupabaseConfigured()}
       backHref={`/movie/${movie.slug}/`}
       backLabel={movie.title}
     />

@@ -18,13 +18,6 @@ export interface DownloadGateProps {
   advertisements: Advertisement[];
   backHref: string;
   backLabel: string;
-  /**
-   * True only when Supabase is not configured yet (prevents the demo catalog
-   * from making pre-launch downloads instant). Shows a clearly labelled
-   * placeholder box instead of a real ad — no ad network is contacted and no
-   * impression is generated.
-   */
-  demoPlaceholder?: boolean;
 }
 
 /**
@@ -46,15 +39,14 @@ export function DownloadGate({
   advertisements,
   backHref,
   backLabel,
-  demoPlaceholder = false,
 }: DownloadGateProps) {
   const hasAd = advertisements.some(
     (ad) => ad.placement === "download_interstitial" && (ad.ad_code ?? "").trim().length > 0
   );
   const usableUrl = downloadUrl && isSafeHttpUrl(downloadUrl) ? downloadUrl : null;
-  // Live rule: countdown only when the admin enabled it AND a real ad exists.
-  // Demo mode (no Supabase yet) previews the countdown with a placeholder box.
-  const gated = Boolean(usableUrl) && countdown > 0 && (demoPlaceholder || (downloadsEnabled && hasAd));
+  // Rule: countdown only when the admin enabled it AND a real ad exists.
+  // No ad, or ads switched off → the download link is offered immediately.
+  const gated = Boolean(usableUrl) && countdown > 0 && downloadsEnabled && hasAd;
 
   return (
     <div className="container-page py-10 sm:py-14">
@@ -138,18 +130,6 @@ export function DownloadGate({
             )}
 
             <AdSlot advertisements={advertisements} placement="download_interstitial" />
-
-            {demoPlaceholder && !hasAd && (
-              <div className="rounded-xl border border-dashed border-white/15 bg-white/[0.02] p-4 text-center">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">
-                  Demo ad slot · download_interstitial
-                </p>
-                <p className="mt-1 text-xs text-neutral-500">
-                  Connect Supabase and add an Adsterra code in Admin → Advertisements to
-                  replace this placeholder. No ad network is loaded in demo mode.
-                </p>
-              </div>
-            )}
 
             <p className="flex items-start gap-1.5 text-[11px] leading-relaxed text-neutral-500">
               <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold-600" />

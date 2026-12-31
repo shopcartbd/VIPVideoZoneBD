@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { Play, Sparkles, Tv } from "lucide-react";
+import { Play, Tv } from "lucide-react";
 import { AdSlot } from "@/components/ad-slot";
 import { CategoryFilter } from "@/components/category-filter";
 import { FeaturedSlider } from "@/components/featured-slider";
 import { MediaCard } from "@/components/media-card";
 import { getHomeData } from "@/lib/data";
 import { getActiveAdvertisements } from "@/lib/ads";
-import { PageError, PageLoading } from "@/components/page-states";
+import { PageEmpty, PageError, PageLoading } from "@/components/page-states";
 import { useAsyncData } from "@/lib/use-async";
 
 export default function HomePage() {
@@ -27,63 +27,65 @@ export default function HomePage() {
   const data = loaded.home;
   const ads = loaded.ads;
   const featured = data.featured.length ? data.featured.slice(0, 5) : data.latestMovies.slice(0, 5);
+  const isEmpty = !data.latestMovies.length && !data.popularSeries.length;
 
   return (
     <div className="container-page pb-8 pt-5 sm:pt-8">
-      {data.isDemo && (
-        <div className="mb-5 flex items-start gap-2.5 rounded-lg border border-gold-500/25 bg-gold-500/10 px-4 py-2.5 text-xs text-gold-300 sm:text-sm">
-          <Sparkles className="mt-0.5 h-4 w-4 shrink-0" />
-          <p>
-            Showing the sample catalog. Connect your Supabase project and add published
-            movies/series as admin to replace this content.
-          </p>
-        </div>
-      )}
-
       <AdSlot advertisements={ads} placement="home_top" />
 
-      {/* Featured hero slider */}
-      <FeaturedSlider movies={featured} />
+      {isEmpty ? (
+        <PageEmpty
+          title="No titles published yet"
+          message="This catalog is empty for now. Movies and series published from the admin panel show up here instantly."
+          actionLabel="Admin login"
+          actionHref="/admin/login/"
+        />
+      ) : (
+        <>
+          {/* Featured hero slider */}
+          <FeaturedSlider movies={featured} />
 
-      {/* Category filters + responsive 2-column mobile grid */}
-      <div className="mt-12 sm:mt-16">
-        <CategoryFilter categories={data.categories} movies={data.trendingMovies} />
-      </div>
-
-      <AdSlot advertisements={ads} placement="home_mid" />
-
-      {/* Popular series */}
-      {data.popularSeries.length > 0 && (
-        <section id="popular-series" className="mt-12 scroll-mt-24 sm:mt-16">
-          <div className="section-heading">
-            <div>
-              <h2 className="section-title">
-                Popular <span className="text-gradient-gold">Series</span>
-              </h2>
-              <span className="accent-line" />
-            </div>
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-neutral-500">
-              <Tv className="h-3.5 w-3.5 text-gold-500" /> Binge-worthy
-            </span>
+          {/* Category filters + responsive 2-column mobile grid */}
+          <div className="mt-12 sm:mt-16">
+            <CategoryFilter categories={data.categories} movies={data.trendingMovies} />
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5">
-            {data.popularSeries.map((series, index) => (
-              <MediaCard
-                key={series.id}
-                href={`/series/${series.slug}/`}
-                title={series.title}
-                posterUrl={series.poster_url}
-                seed={index + 2}
-                year={series.release_year}
-                language={series.language}
-                genre={series.genre}
-                episodeCount={series.episodeCount}
-                type="series"
-              />
-            ))}
-          </div>
-        </section>
+          <AdSlot advertisements={ads} placement="home_mid" />
+
+          {/* Popular series */}
+          {data.popularSeries.length > 0 && (
+            <section id="popular-series" className="mt-12 scroll-mt-24 sm:mt-16">
+              <div className="section-heading">
+                <div>
+                  <h2 className="section-title">
+                    Popular <span className="text-gradient-gold">Series</span>
+                  </h2>
+                  <span className="accent-line" />
+                </div>
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-neutral-500">
+                  <Tv className="h-3.5 w-3.5 text-gold-500" /> Binge-worthy
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5">
+                {data.popularSeries.map((series, index) => (
+                  <MediaCard
+                    key={series.id}
+                    href={`/series/${series.slug}/`}
+                    title={series.title}
+                    posterUrl={series.poster_url}
+                    seed={index + 2}
+                    year={series.release_year}
+                    language={series.language}
+                    genre={series.genre}
+                    episodeCount={series.episodeCount}
+                    type="series"
+                  />
+                ))}
+              </div>
+            </section>
+          )}
+        </>
       )}
 
       {/* Promo band */}
@@ -99,7 +101,7 @@ export default function HomePage() {
             HD streams and direct downloads from authorized external hosts, ready on mobile,
             tablet and desktop.
           </p>
-          <Link href="#latest-movies" className="btn-gold mt-6">
+          <Link href={isEmpty ? "/admin/login/" : "#latest-movies"} className="btn-gold mt-6">
             <Play className="h-4 w-4 fill-current" /> Browse Movies
           </Link>
         </div>

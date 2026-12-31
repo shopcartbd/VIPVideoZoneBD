@@ -2,12 +2,6 @@
 
 import { getSupabaseClient } from "./supabase/client";
 import type { Database } from "./supabase/database.types";
-import {
-  demoCategories,
-  demoHomeData,
-  demoMovies,
-  demoSeries,
-} from "./demo-data";
 import type {
   Category,
   Episode,
@@ -21,6 +15,12 @@ type SeriesRow = Database["public"]["Tables"]["series"]["Row"];
 type SeasonRow = Database["public"]["Tables"]["seasons"]["Row"];
 type EpisodeRow = Database["public"]["Tables"]["episodes"]["Row"];
 
+/** Public site defaults, overridden by rows in `public.site_settings`. */
+const defaultSettings: Record<string, string> = {
+  site_name: "VIPVideoZoneBD",
+  contact_email: "support@vipvideozonebd.com",
+};
+
 export function isSupabaseConfigured(): boolean {
   return Boolean(
     process.env.NEXT_PUBLIC_SUPABASE_URL &&
@@ -31,8 +31,11 @@ export function isSupabaseConfigured(): boolean {
 
 /**
  * Static deployment: every public read happens in the browser with the anon
- * key, so RLS decides what a visitor can see. When Supabase is not configured
- * yet (or a query fails), the bundled sample catalog keeps the site usable.
+ * key, so RLS decides what a visitor can see.
+ *
+ * The site shows exactly what is in the database. There is no sample/demo
+ * catalog any more: an empty database renders an honest empty state instead
+ * of fake titles.
  */
 function getOptionalSupabase() {
   try {
@@ -55,17 +58,18 @@ function attachCategories(
 
 export async function getCategories(): Promise<Category[]> {
   const supabase = getOptionalSupabase();
-  if (!supabase) return demoCategories;
+  if (!supabase) return [];
   const { data, error } = await supabase
     .from("categories")
     .select("*")
     .order("name", { ascending: true });
-  return !error && data?.length ? (data as Category[]) : demoCategories;
+  if (error) return [];
+  return (data ?? []) as Category[];
 }
 
 export async function getPublishedMovies(): Promise<MovieWithCategory[]> {
   const supabase = getOptionalSupabase();
-  if (!supabase) return demoMovies;
+  if (!supabase) return [];
   const [{ data: movieRows, error }, categories] = await Promise.all([
     supabase
       .from("movies")
@@ -74,20 +78,20 @@ export async function getPublishedMovies(): Promise<MovieWithCategory[]> {
       .order("created_at", { ascending: false }),
     getCategories(),
   ]);
-  if (error || !movieRows?.length) return demoMovies;
+  if (error || !movieRows) return [];
   return attachCategories(movieRows as MovieRow[], categories);
 }
 
 export async function getPublishedSeries(): Promise<SeriesWithSeasons[]> {
   const supabase = getOptionalSupabase();
-  if (!supabase) return demoSeries;
+  if (!supabase) return [];
 
   const { data: seriesRows, error: seriesError } = await supabase
     .from("series")
     .select("*")
     .eq("status", "published")
     .order("created_at", { ascending: false });
-  if (seriesError || !seriesRows?.length) return demoSeries;
+  if (seriesError || !seriesRows) return [];
 
   const { data: seasonRows } = await supabase
     .from("seasons")
@@ -135,9 +139,24 @@ export async function getPublishedSeries(): Promise<SeriesWithSeasons[]> {
   });
 }
 
+/** An honest, empty home payload — used on errors instead of fake titles. */
+function emptyHomeData(
+  settings: Record<string, string> = defaultSettings
+): HomeData {
+  return {
+    categories: [],
+    featured: [],
+    latestMovies: [],
+    trendingMovies: [],
+    popularSeries: [],
+    advertisements: [],
+    settings,
+  };
+}
+
 export async function getHomeData(): Promise<HomeData> {
   const supabase = getOptionalSupabase();
-  if (!supabase) return demoHomeData;
+  if (!supabase) return emptyHomeData();
 
   try {
     const [categories, movies, series, adsResult, settingsResult] = await Promise.all([
@@ -151,8 +170,6 @@ export async function getHomeData(): Promise<HomeData> {
         .order("display_order", { ascending: true }),
       supabase.from("site_settings").select("*"),
     ]);
-
-    if (!movies.length && !series.length) return demoHomeData;
 
     const settings: Record<string, string> = {};
     for (const row of settingsResult.data ?? []) {
@@ -171,17 +188,16 @@ export async function getHomeData(): Promise<HomeData> {
         episodeCount: item.episodeCount,
       })),
       advertisements: adsResult.data ?? [],
-      settings: { ...demoHomeData.settings, ...settings },
-      isDemo: false,
+      settings: { ...defaultSettings, ...settings },
     };
   } catch {
-    return demoHomeData;
+    return emptyHomeData();
   }
 }
 
 export async function getMovieBySlug(slug: string): Promise<MovieWithCategory | null> {
   const supabase = getOptionalSupabase();
-  if (!supabase) return demoMovies.find((m) => m.slug === slug) ?? null;
+  if (!supabase) return null;
 
   const { data, error } = await supabase
     .from("movies")
@@ -189,7 +205,7 @@ export async function getMovieBySlug(slug: string): Promise<MovieWithCategory | 
     .eq("slug", slug)
     .eq("status", "published")
     .maybeSingle();
-  if (error || !data) return demoMovies.find((m) => m.slug === slug) ?? null;
+  if (error || !data) return null;
 
   const categories = await getCategories();
   return attachCategories([data as MovieRow], categories)[0];
@@ -245,7 +261,7 @@ export interface DownloadableEpisode {
 /**
  * Looks up a published episode for the download interstitial.
  * Uses the public series query so RLS rules (published series + published
- * episodes) and the demo fallback apply automatically.
+ * episodes) apply automatically.
  */
 export async function getPublishedEpisodeById(
   id: string
