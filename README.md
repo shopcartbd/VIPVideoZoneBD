@@ -1,1 +1,194 @@
 # VIPVideoZoneBD
+
+Movies & series streaming site built with **Next.js (App Router) + TypeScript + Tailwind CSS + Supabase**.
+
+> **Deployment:** the site ships as a **static export** (`out/`) for
+> **Cloudflare Pages** (Direct Upload). Supabase is called from the browser and
+> RLS is the security boundary — see [DEPLOY_CLOUDFLARE_BN.md](./DEPLOY_CLOUDFLARE_BN.md).
+
+> **Video hosting rule:** Videos are hosted on external authorized hosting
+> services. The admin only pastes external video / download URLs
+> (`external_video_url`, `external_download_url`). Video files are **never**
+> uploaded to Supabase.
+
+## Features
+
+### Public website (Step 2)
+- Homepage: sticky header with logo & search, featured slider, category filters,
+  trending/latest movies (2-column mobile grid), popular series, responsive layout
+- Movie detail: large poster, full metadata, HTML5 video player, Watch Now &
+  Download buttons, related movies
+- Series detail: poster, description, season selector, episode list with
+  thumbnails, previous/next episode navigation and deep links (`?ep=N`)
+- Responsive HTML5 player: external MP4/WebM, HLS (`.m3u8` via `hls.js`),
+  approved embed providers (YouTube, Vimeo, Dailymotion), fullscreen, native
+  controls, invalid/broken URL error handling
+- Dark theme with red/gold accents, mobile-first design, smooth animations
+- Footer with About, Contact, Privacy Policy and Terms pages
+
+### Admin panel (Step 3)
+- `/admin/login` — Supabase Auth sign-in, **admin role verified server-side**
+  (non-admins are signed out and denied)
+- All `/admin/*` routes protected by `app/admin/(protected)/layout.tsx` +
+  `requireAdmin()` in every page and Server Action
+- Dashboard: total movies, series, episodes, categories, download links, active ads
+- Movie CRUD: title, description, poster/backdrop URL, category, language, genre,
+  release year, quality, file size, external video URL, external download URL,
+  featured toggle, publish/draft/archived
+- Series CRUD with dynamic season & episode editor (thumbnails, durations,
+  external video/download URLs, per-episode status)
+- Category management (add, inline edit, delete)
+- Advertisement management: Adsterra/custom ad codes, 7 placement slots,
+  enable/disable, inline edit, reorder
+- Download settings: enable/disable download interstitial ad + countdown duration
+
+### Download flow (Step 4)
+- Download buttons link to a **dedicated interstitial page**
+  (`/download/movie/[slug]`, `/download/episode/[id]`) instead of downloading instantly
+- The page shows the content summary, the ad configured for the
+  `download_interstitial` slot (Adsterra or any network), and a genuine,
+  wall-clock-driven countdown (default **10 s**, configurable in
+  Admin → Download Settings)
+- "Continue to Download" appears only after the countdown reaches zero, then
+  opens the external download URL in a new tab
+- No fake impressions and no forced clicks — the ad is simply displayed; the
+  countdown is never paused or skipped by the ad
+- If the download ad is disabled, the countdown is 0, or **no active ad exists
+  for the slot**, the download link is offered immediately with no delay
+- Pages are `noindex` and every external URL is validated as `http(s)`
+
+> Until Supabase keys are configured (or while the database has no published
+> content), the public site renders a built-in sample catalog from
+> `lib/demo-data.ts`. Once real published rows exist in Supabase, they replace
+> the sample catalog automatically. The admin panel requires a configured
+> Supabase project and an admin profile.
+
+## Deployment architecture (Step 5)
+
+- **`next.config.js`** → `output: "export"`, `trailingSlash: true`,
+  `images.unoptimized: true`
+- **`wrangler.toml`** → Cloudflare Pages project pointing at `pages_build_output_dir = "out"`
+- **`public/_redirects`** → 200-rewrites so pretty URLs survive static export:
+  `/movie/*` → `/movie/`, `/series/*` → `/series/`, `/download/movie/*`,
+  `/download/episode/*`. The shell page reads the slug from the URL and fetches
+  the record from Supabase in the browser.
+- **Data access is 100% client-side** (`lib/data.ts`, `lib/ads.ts`,
+  `lib/admin-data.ts`, `lib/admin-actions.ts`) using the public anon key
+- **Security** — a static site has no server, so the admin guard is a UI gate
+  and the real enforcement is Postgres RLS (`is_admin()`); `service_role` is
+  never used or shipped. `lib/supabase/server.ts` / `admin.ts` / `middleware.ts`
+  were removed for this reason.
+- **Admin routes** that used dynamic segments now use query params so they can be
+  pre-rendered: `/admin/movies/edit/?id=…`, `/admin/series/edit/?slug=…`
+
+Build & package:
+
+```bash
+npm run build                 # → out/ (static site)
+cd out && zip -r ../vipvideozonebd-cloudflare-pages.zip .   # upload to Pages
+```
+
+## Project structure
+
+```
+.
+├── app/
+│   ├── layout.tsx, globals.css, page.tsx   # Root layout & homepage
+│   ├── movie/[slug]/page.tsx               # Movie detail + player
+│   ├── series/[slug]/page.tsx              # Series detail + episodes
+│   ├── search/page.tsx                     # Catalog search
+│   ├── download/movie/page.tsx             # Download interstitial shell
+│   ├── download/episode/page.tsx           # Download interstitial shell
+│   ├── about/, contact/, privacy/, terms/  # Footer info pages
+│   ├── admin/login/page.tsx                # Supabase Auth admin login
+│   ├── admin/(protected)/                  # Server-guarded admin routes
+│   │   ├── layout.tsx, page.tsx            # Guard + dashboard
+│   │   ├── movies/                         # List, new, [id]/edit
+│   │   ├── series/                         # List, new, [slug]/edit
+│   │   ├── categories/, advertisements/, settings/
+│   └── not-found.tsx
+├── components/
+│   ├── admin/                              # Admin forms & managers
+│   ├── site-header.tsx, site-footer.tsx, featured-slider.tsx, media-card.tsx
+│   ├── video-player.tsx, series-viewer.tsx, ad-slot.tsx
+│   ├── download-gate.tsx, download-countdown.tsx   # Interstitial + real timer
+├── lib/
+│   ├── auth.ts            # Server-side auth helpers (getCurrentUser, requireAdmin)
+│   ├── admin-actions.ts   # Server Actions for all admin CRUD (role-checked)
+│   ├── admin-data.ts      # Inclusive catalog queries + dashboard stats
+│   ├── data.ts            # Public published-content queries (RLS-safe)
+│   ├── ads.ts             # Public active-ad queries
+│   ├── download-settings.ts, admin-constants.ts
+│   ├── demo-data.ts       # Preview catalog used before Supabase has content
+│   ├── utils.ts           # External video URL parsing, safe links, poster fallback
+│   ├── use-async.ts       # client data hook + static-route path parsing
+│   └── supabase/          # browser client + database types
+├── next.config.js, wrangler.toml           # Static export + Cloudflare Pages
+├── public/_redirects                       # Pretty-URL rewrites for static hosting
+├── supabase/
+│   ├── migrations/20260101000000_initial_schema.sql   # Tables + indexes + RLS
+│   └── seed.sql
+├── .env.example
+└── SUPABASE_SETUP_BN.md   # Step-by-step setup guide in Bengali
+```
+
+## Database tables
+
+| Table | Purpose |
+|---|---|
+| `profiles` | Auth user profile (`role`: `admin` / `user`) |
+| `categories` | Movie/series categories |
+| `movies` | Movies with external video/download URLs |
+| `series` | Series |
+| `seasons` | Series seasons |
+| `episodes` | Episodes with external video/download URLs |
+| `advertisements` | Ad slots (`ad_code`, `placement`, `is_active`, `display_order`) |
+| `site_settings` | Public key/value site configuration (incl. download ad settings) |
+
+**RLS model:** the public can read published content only
+(`status = 'published'`, active ads); only `role = 'admin'` users can write.
+
+## Supported video URL formats
+
+| Format | Example | Playback |
+|---|---|---|
+| Direct MP4 / WebM | `https://cdn.example.com/movie.mp4` | Native HTML5 `<video>` |
+| HLS | `https://cdn.example.com/master.m3u8` | `hls.js` (or native on Safari) |
+| YouTube | `https://youtube.com/watch?v=...` / `youtu.be/...` | Approved embed iframe |
+| Vimeo | `https://vimeo.com/123456` | Approved embed iframe |
+| Dailymotion | `https://dailymotion.com/video/...` | Approved embed iframe |
+
+## Ad placement slots
+
+`home_top`, `home_mid`, `movie_page`, `series_page`, `player_page`,
+`download_interstitial`, `footer`. Every active ad for a placement is rendered
+inside its own sandboxed iframe, so Adsterra scripts cannot touch the page or
+the Supabase session. Ads are only displayed — nothing auto-clicks them.
+
+| Slot | Where it appears |
+|---|---|
+| `home_top` | Above the homepage content |
+| `home_mid` | Between homepage sections |
+| `movie_page` | Movie detail page |
+| `series_page` | Series detail page |
+| `player_page` | Directly above the video player |
+| `download_interstitial` | Dedicated download page |
+| `footer` | Footer of every page |
+
+## Quick start
+
+1. Follow [SUPABASE_SETUP_BN.md](./SUPABASE_SETUP_BN.md) to create the
+   Supabase project, run the migration, and create the first admin user.
+2. Copy `.env.example` to `.env.local` and fill in your Supabase **URL + anon key**.
+3. Run:
+
+```bash
+npm install
+npm run dev
+```
+
+Open http://localhost:3000 for the site and http://localhost:3000/admin/login
+for the admin panel.
+
+Deploy on a phone, without GitHub:
+[DEPLOY_CLOUDFLARE_BN.md](./DEPLOY_CLOUDFLARE_BN.md) (Direct Upload via ZIP).
