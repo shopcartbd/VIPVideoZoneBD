@@ -2,9 +2,12 @@
 
 Movies & series streaming site built with **Next.js (App Router) + TypeScript + Tailwind CSS + Supabase**.
 
-> **Deployment:** the site ships as a **static export** (`out/`) for
-> **Cloudflare Pages** (Direct Upload). Supabase is called from the browser and
-> RLS is the security boundary — see [DEPLOY_CLOUDFLARE_BN.md](./DEPLOY_CLOUDFLARE_BN.md).
+> **Deployment:** the live site runs on **Vercel** (auto-deploy from `main`)
+> at https://vip-video-zone-bd.vercel.app — see
+> [DEPLOY_VERCEL_BN.md](./DEPLOY_VERCEL_BN.md).
+> The app builds as a **static export**, which can also be uploaded to
+> **Cloudflare Pages** as a ZIP ([DEPLOY_CLOUDFLARE_BN.md](./DEPLOY_CLOUDFLARE_BN.md)).
+> Supabase is called from the browser and RLS is the security boundary.
 
 > **Video hosting rule:** Videos are hosted on external authorized hosting
 > services. The admin only pastes external video / download URLs
@@ -63,15 +66,17 @@ Movies & series streaming site built with **Next.js (App Router) + TypeScript + 
 > the sample catalog automatically. The admin panel requires a configured
 > Supabase project and an admin profile.
 
-## Deployment architecture (Step 5)
+## Deployment architecture (Steps 5–6)
 
 - **`next.config.js`** → `output: "export"`, `trailingSlash: true`,
   `images.unoptimized: true`
-- **`wrangler.toml`** → Cloudflare Pages project pointing at `pages_build_output_dir = "out"`
-- **`public/_redirects`** → 200-rewrites so pretty URLs survive static export:
-  `/movie/*` → `/movie/`, `/series/*` → `/series/`, `/download/movie/*`,
-  `/download/episode/*`. The shell page reads the slug from the URL and fetches
-  the record from Supabase in the browser.
+- **`vercel.json`** (primary host) → `trailingSlash` + `rewrites` that map
+  `/movie/*`, `/series/*`, `/download/movie/*`, `/download/episode/*` to their
+  pre-built shell pages, so pretty URLs work on Vercel
+- **`wrangler.toml` + `public/_redirects`** (alternative host) → the same
+  rewrites for Cloudflare Pages: `/movie/*` → `/movie/index.html`, etc.
+  The shell page reads the slug from the URL and fetches the record from
+  Supabase in the browser.
 - **Data access is 100% client-side** (`lib/data.ts`, `lib/ads.ts`,
   `lib/admin-data.ts`, `lib/admin-actions.ts`) using the public anon key
 - **Security** — a static site has no server, so the admin guard is a UI gate
@@ -85,8 +90,14 @@ Build & package:
 
 ```bash
 npm run build                 # → out/ (static site)
-cd out && zip -r ../vipvideozonebd-cloudflare-pages.zip .   # upload to Pages
+npm run package:out           # → vipvideozonebd-cloudflare-pages.zip (Cloudflare)
 ```
+
+Vercel needs nothing extra: the Git repository is connected, so every push to
+`main` builds and deploys automatically. Environment variables
+(`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
+`NEXT_PUBLIC_SITE_URL`) are set in Vercel → Settings → Environment Variables,
+and they must be present **before** the build (they are baked into the export).
 
 ## Project structure
 
@@ -94,17 +105,17 @@ cd out && zip -r ../vipvideozonebd-cloudflare-pages.zip .   # upload to Pages
 .
 ├── app/
 │   ├── layout.tsx, globals.css, page.tsx   # Root layout & homepage
-│   ├── movie/[slug]/page.tsx               # Movie detail + player
-│   ├── series/[slug]/page.tsx              # Series detail + episodes
+│   ├── movie/page.tsx                      # Movie detail shell (/movie/<slug>/)
+│   ├── series/page.tsx                     # Series detail shell (/series/<slug>/)
 │   ├── search/page.tsx                     # Catalog search
 │   ├── download/movie/page.tsx             # Download interstitial shell
 │   ├── download/episode/page.tsx           # Download interstitial shell
 │   ├── about/, contact/, privacy/, terms/  # Footer info pages
 │   ├── admin/login/page.tsx                # Supabase Auth admin login
-│   ├── admin/(protected)/                  # Server-guarded admin routes
+│   ├── admin/(protected)/                  # Client-guarded admin routes (RLS enforced)
 │   │   ├── layout.tsx, page.tsx            # Guard + dashboard
-│   │   ├── movies/                         # List, new, [id]/edit
-│   │   ├── series/                         # List, new, [slug]/edit
+│   │   ├── movies/                         # List, new, edit?id=
+│   │   ├── series/                         # List, new, edit?slug=
 │   │   ├── categories/, advertisements/, settings/
 │   └── not-found.tsx
 ├── components/
@@ -113,8 +124,8 @@ cd out && zip -r ../vipvideozonebd-cloudflare-pages.zip .   # upload to Pages
 │   ├── video-player.tsx, series-viewer.tsx, ad-slot.tsx
 │   ├── download-gate.tsx, download-countdown.tsx   # Interstitial + real timer
 ├── lib/
-│   ├── auth.ts            # Server-side auth helpers (getCurrentUser, requireAdmin)
-│   ├── admin-actions.ts   # Server Actions for all admin CRUD (role-checked)
+│   ├── auth.ts            # Browser auth helpers (getCurrentProfile, requireAdmin)
+│   ├── admin-actions.ts   # Admin CRUD actions (client-side, role + RLS checked)
 │   ├── admin-data.ts      # Inclusive catalog queries + dashboard stats
 │   ├── data.ts            # Public published-content queries (RLS-safe)
 │   ├── ads.ts             # Public active-ad queries
@@ -123,13 +134,16 @@ cd out && zip -r ../vipvideozonebd-cloudflare-pages.zip .   # upload to Pages
 │   ├── utils.ts           # External video URL parsing, safe links, poster fallback
 │   ├── use-async.ts       # client data hook + static-route path parsing
 │   └── supabase/          # browser client + database types
-├── next.config.js, wrangler.toml           # Static export + Cloudflare Pages
-├── public/_redirects                       # Pretty-URL rewrites for static hosting
+├── next.config.js                          # Static export settings
+├── vercel.json                             # Vercel rewrites (primary host)
+├── wrangler.toml, public/_redirects        # Cloudflare Pages alternative
 ├── supabase/
 │   ├── migrations/20260101000000_initial_schema.sql   # Tables + indexes + RLS
 │   └── seed.sql
 ├── .env.example
-└── SUPABASE_SETUP_BN.md   # Step-by-step setup guide in Bengali
+├── SUPABASE_SETUP_BN.md    # Supabase setup guide (Bengali)
+├── DEPLOY_VERCEL_BN.md     # Vercel deployment guide (Bengali)
+└── DEPLOY_CLOUDFLARE_BN.md # Cloudflare Pages guide (Bengali)
 ```
 
 ## Database tables
@@ -190,5 +204,6 @@ npm run dev
 Open http://localhost:3000 for the site and http://localhost:3000/admin/login
 for the admin panel.
 
-Deploy on a phone, without GitHub:
-[DEPLOY_CLOUDFLARE_BN.md](./DEPLOY_CLOUDFLARE_BN.md) (Direct Upload via ZIP).
+Deployment guides (Bengali):
+[DEPLOY_VERCEL_BN.md](./DEPLOY_VERCEL_BN.md) — Vercel (live host, auto-deploy) ·
+[DEPLOY_CLOUDFLARE_BN.md](./DEPLOY_CLOUDFLARE_BN.md) — Cloudflare Pages (ZIP).

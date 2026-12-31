@@ -1,5 +1,8 @@
 # VIPVideoZoneBD — Cloudflare Pages-এ ডিপ্লয় (বাংলা, শুধু মোবাইল)
 
+> ℹ️ **প্রধান হোস্ট এখন Vercel** — সাইট ইতিমধ্যেই https://vip-video-zone-bd.vercel.app এ লাইভ এবং GitHub-এ পুশ হলেই নিজে নিজে আপডেট হয় (গাইড: `DEPLOY_VERCEL_BN.md`)।
+> এই গাইডটি রাখা হয়েছে **বিকল্প হিসেবে** — Cloudflare Pages-এ ZIP আপলোড করে একই সাইট চালাতে চাইলে ব্যবহার করুন।
+
 এই গাইডটি পুরোটা মোবাইল ব্রাউজার থেকেই করা যাবে — **কোনো কম্পিউটার, GitHub বা কম্যান্ড লাইন লাগবে না।**
 ওয়েবসাইটটি **Static Export** হিসেবে বানানো, তাই Cloudflare Pages-এ শুধু একটি ZIP আপলোড করলেই সাইট চালু হয়ে যাবে।
 
@@ -29,7 +32,8 @@
 
 ## ৩. ডিপ্লয় করার জন্য ZIP ফাইল তৈরি (ফোন থেকেই)
 
-ZIP-টি আগেই তৈরি করা আছে: **`vipvideozonebd-cloudflare-pages.zip`**
+ZIP-টি রিপোর বাইরে (বিল্ড আর্টিফ্যাক্ট, Git-এ কমিট করা হয় না)। বানাতে হলে:
+`npm install && npm run build` তারপর `npm run package:out` → রুটে `vipvideozonebd-cloudflare-pages.zip` তৈরি হবে।
 
 কীভাবে নতুন ZIP বানাবেন (কী বদলালে বা কনটেন্ট/ডিজাইন বদলালে):
 
