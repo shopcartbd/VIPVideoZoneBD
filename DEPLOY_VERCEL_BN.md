@@ -146,3 +146,21 @@ Environment Variable শুধু নতুন বিল্ডে কাজ ক�
 | ডাটা | ব্রাউজারে Supabase (anon key), RLS দিয়ে সুরক্ষা |
 | এনভায়রনমেন্ট | Vercel → Settings → Environment Variables (বিল্ডের সময় ফাইলে বসে) |
 | অল্টারনেটিভ হোস্ট | Cloudflare Pages (ZIP) — `DEPLOY_CLOUDFLARE_BN.md` |
+
+---
+
+## ১০. Environment variables — এখন আর ড্যাশবোর্ডে হাতে বসাতে হবে না
+
+প্রজেক্টে **`.env.production`** ফাইলটি রিপোতে কমিট করা আছে এবং Vercel-এ `npm run build` চলার সময় Next.js নিজেই এটি লোড করে। তাই:
+
+| জিনিস | মান |
+|---|---|
+| Supabase Project URL | `https://wdrctxscbyxzjpmywhkx.supabase.co` |
+| Anon (publishable) key | `.env.production` ফাইলে আছে (পাবলিক কী — ব্রাউজারে যাওয়াই স্বাভাবিক) |
+| Site URL | `https://vip-video-zone-bd.vercel.app` |
+
+এর মানে: **main-এ push হলেই** ভ্যারিয়েবল সহ বিল্ড হয়ে সাইট Supabase-এ যুক্ত হয় — Vercel → Settings → Environment Variables-এ কিছু করতে হবে না।
+
+> ⚠️ `.env.production`-এ কখনো `service_role` / `sb_secret_...` কী দেবেন না। ওটা সিক্রেট; সাইট সেটা ব্যবহারও করে না।
+>
+> Supabase প্রজেক্ট বদলালে শুধু এই এক ফাইলের দুটি লাইন বদলে push দিলেই হবে।

@@ -25,60 +25,10 @@
 
 
 -- ----------------------------------------------------------------------------
--- 0. Extensions & helper functions
+-- 0. Extensions
 -- ----------------------------------------------------------------------------
 
 create extension if not exists "pgcrypto";
-
--- Keep `updated_at` fresh on every UPDATE.
-create or replace function public.set_updated_at()
-returns trigger
-language plpgsql
-as $$
-begin
-  new.updated_at = now();
-  return new;
-end;
-$$;
-
--- True when the currently logged-in user is an admin.
--- SECURITY DEFINER so it can read `profiles` even though `profiles`
--- itself is protected by RLS (the function runs as the table owner,
--- which bypasses RLS — no infinite recursion).
-create or replace function public.is_admin()
-returns boolean
-language sql
-security definer
-stable
-set search_path = public
-as $$
-  select exists (
-    select 1
-    from public.profiles p
-    where p.id = auth.uid()
-      and p.role = 'admin'
-  );
-$$;
-
--- Prevent a non-admin user from escalating their own role.
--- A normal user may edit their own profile, but `role` can only be
--- changed by an admin (or by the service_role key, which bypasses RLS
--- and triggers are not fired for... actually triggers DO fire for
--- service_role too, so the check below also allows the owner context
--- via is_admin() only — service_role inserts of a NEW profile row
--- are INSERTs, not role changes, so they are unaffected).
-create or replace function public.protect_profile_role()
-returns trigger
-language plpgsql
-as $$
-begin
-  if new.role is distinct from old.role and not public.is_admin() then
-    raise exception 'Only admins can change the role field';
-  end if;
-  return new;
-end;
-$$;
-
 
 -- ----------------------------------------------------------------------------
 -- 1. Tables
@@ -227,6 +177,63 @@ create index episodes_status_idx on public.episodes (status);
 
 -- advertisements
 create index ads_placement_active_idx on public.advertisements (placement, is_active, display_order);
+
+
+-- ----------------------------------------------------------------------------
+-- 2b. Helper functions
+-- ----------------------------------------------------------------------------
+-- IMPORTANT: these must be created AFTER the tables above.
+-- PostgreSQL validates `language sql` function bodies at creation time,
+-- so a function referencing public.profiles fails if it comes first.
+
+-- Keep `updated_at` fresh on every UPDATE.
+create or replace function public.set_updated_at()
+returns trigger
+language plpgsql
+as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
+-- True when the currently logged-in user is an admin.
+-- SECURITY DEFINER so it can read `profiles` even though `profiles`
+-- itself is protected by RLS (the function runs as the table owner,
+-- which bypasses RLS — no infinite recursion).
+create or replace function public.is_admin()
+returns boolean
+language sql
+security definer
+stable
+set search_path = public
+as $$
+  select exists (
+    select 1
+    from public.profiles p
+    where p.id = auth.uid()
+      and p.role = 'admin'
+  );
+$$;
+
+-- Prevent a non-admin user from escalating their own role.
+-- A normal user may edit their own profile, but `role` can only be
+-- changed by an admin (or by the service_role key, which bypasses RLS
+-- and triggers are not fired for... actually triggers DO fire for
+-- service_role too, so the check below also allows the owner context
+-- via is_admin() only — service_role inserts of a NEW profile row
+-- are INSERTs, not role changes, so they are unaffected).
+create or replace function public.protect_profile_role()
+returns trigger
+language plpgsql
+as $$
+begin
+  if new.role is distinct from old.role and not public.is_admin() then
+    raise exception 'Only admins can change the role field';
+  end if;
+  return new;
+end;
+$$;
 
 -- categories / site_settings: slug & setting_key already have unique indexes.
 
