@@ -4,6 +4,25 @@
 
 > **গুরুত্বপূর্ণ:** ভিডিও ফাইল Supabase-এ আপলোড করা হবে না। ভিডিও থাকবে বাইরের অনুমোদিত হোস্টিং সার্ভিসে (MP4 / HLS / embed লিংক)। অ্যাডমিন শুধু সেই বাইরের লিংকগুলো ডাটাবেসে বসাবে।
 
+
+> ## ✅ বর্তমান অবস্থা (ইতিমধ্যে সম্পন্ন)
+>
+> এই প্রজেক্টের Supabase সেটআপ **সম্পূর্ণ হয়ে গেছে** — নিচের গাইডটি এখন কেবল রেফারেন্স / নতুন প্রজেক্ট বানালে ব্যবহারের জন্য।
+>
+> | জিনিস | মান |
+> |---|---|
+> | Project ref | `wdrctxscbyxzjpmywhkx` |
+> | Project URL | `https://wdrctxscbyxzjpmywhkx.supabase.co` |
+> | Region | `eu-west-1` (Ireland) |
+> | টেবিল | ৮টি — ১৮টি RLS পলিসি, ৩টি ট্রিগার, সব টেবিলে RLS চালু |
+> | ক্যাটাগরি | ১০টি (Action, Comedy, Thriller …) |
+> | সাইট সেটিংস | ৭টি (`download_ad_countdown = 10`, `download_ad_enabled = false`) |
+> | Auth | Site URL = `https://vip-video-zone-bd.vercel.app`, redirect allow-list সেট, পাবলিক সাইন-আপ বন্ধ |
+> | অ্যাডমিন ইউজার | `01319433847faruk@gmail.com` (role = `admin`, ইমেইল কনফার্মড) |
+>
+> **অ্যাডমিন প্যানেল:** `https://vip-video-zone-bd.vercel.app/admin/login/`
+> প্রথমবার লগইনের পর পাসওয়ার্ড বদলে নিন — Supabase Dashboard → **Authentication → Users** → ইউজার → **⋯ → Reset password**।
+
 ---
 
 ## ধাপ ১: Supabase-এ অ্যাকাউন্ট ও প্রজেক্ট তৈরি
