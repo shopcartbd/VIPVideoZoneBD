@@ -108,7 +108,7 @@ export function VideoPlayer({ url, title, poster, seed = 0 }: VideoPlayerProps) 
 
   if (!url) {
     return (
-      <div className="relative flex aspect-video w-full flex-col items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-ink-900 text-center">
+      <div className="relative flex aspect-video w-full flex-col items-center justify-center overflow-hidden rounded-card border border-white/10 bg-ink-900 text-center">
         {poster && (
           <PosterImage
             src={poster}
@@ -130,7 +130,7 @@ export function VideoPlayer({ url, title, poster, seed = 0 }: VideoPlayerProps) 
 
   if (!source) {
     return (
-      <div className="flex aspect-video w-full flex-col items-center justify-center rounded-xl border border-crimson-500/30 bg-crimson-700/10 px-6 text-center">
+      <div className="flex aspect-video w-full flex-col items-center justify-center rounded-card border border-crimson-500/30 bg-crimson-700/10 px-6 text-center">
         <AlertTriangle className="h-9 w-9 text-crimson-400" />
         <p className="mt-3 font-display text-lg font-bold text-white">Invalid video URL</p>
         <p className="mt-1 max-w-md text-sm text-neutral-300">
@@ -147,7 +147,7 @@ export function VideoPlayer({ url, title, poster, seed = 0 }: VideoPlayerProps) 
   return (
     <div
       ref={containerRef}
-      className="group/player relative aspect-video w-full overflow-hidden rounded-xl border border-white/10 bg-black shadow-2xl shadow-black/60"
+      className="group/player relative aspect-video w-full overflow-hidden rounded-card border border-white/10 bg-black shadow-2xl shadow-black/60"
     >
       {source.kind === "embed" ? (
         <iframe

@@ -27,7 +27,7 @@ export function MovieForm({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/admin/movies"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-400 hover:text-gold-300"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-400 hover:text-white"
         >
           <ArrowLeft className="h-3.5 w-3.5" /> Back to movies
         </Link>
@@ -36,7 +36,7 @@ export function MovieForm({
         </button>
       </div>
 
-      <div className="rounded-xl border border-white/10 bg-ink-900 p-5 sm:p-6">
+      <div className="rounded-card border border-white/10 bg-ink-900 p-5 sm:p-6">
         <h2 className="mb-5 font-display text-base font-bold text-white">Basic Information</h2>
         <div className="grid gap-5 sm:grid-cols-2">
           <Field label="Title *">
@@ -76,7 +76,7 @@ export function MovieForm({
         </div>
       </div>
 
-      <div className="rounded-xl border border-white/10 bg-ink-900 p-5 sm:p-6">
+      <div className="rounded-card border border-white/10 bg-ink-900 p-5 sm:p-6">
         <h2 className="mb-1 font-display text-base font-bold text-white">Images (External URLs)</h2>
         <p className="mb-5 text-xs text-neutral-500">Paste direct https:// image links. No files are uploaded to Supabase.</p>
         <div className="grid gap-5 sm:grid-cols-2">
@@ -89,7 +89,7 @@ export function MovieForm({
         </div>
       </div>
 
-      <div className="rounded-xl border border-gold-500/20 bg-ink-900 p-5 sm:p-6">
+      <div className="rounded-card border border-gold-500/20 bg-ink-900 p-5 sm:p-6">
         <h2 className="mb-1 font-display text-base font-bold text-white">External Video &amp; Download Links</h2>
         <p className="mb-5 text-xs text-neutral-500">
           Supports MP4/WebM, HLS (.m3u8) or YouTube / Vimeo / Dailymotion links. Videos are hosted externally — never uploaded here.
@@ -104,7 +104,7 @@ export function MovieForm({
         </div>
       </div>
 
-      <div className="rounded-xl border border-white/10 bg-ink-900 p-5 sm:p-6">
+      <div className="rounded-card border border-white/10 bg-ink-900 p-5 sm:p-6">
         <h2 className="mb-5 font-display text-base font-bold text-white">Publishing</h2>
         <div className="grid gap-5 sm:grid-cols-2">
           <Field label="Status">

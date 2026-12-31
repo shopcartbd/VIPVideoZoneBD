@@ -119,9 +119,11 @@ and they must be present **before** the build (they are baked into the export).
 │   └── not-found.tsx
 ├── components/
 │   ├── admin/                              # Admin forms & managers
-│   ├── site-header.tsx, site-footer.tsx, featured-slider.tsx, media-card.tsx
+│   ├── site-header.tsx, site-footer.tsx, mobile-tab-bar.tsx   # Chrome / nav
+│   ├── featured-slider.tsx, media-row.tsx, media-card.tsx     # Hero + carousels
 │   ├── video-player.tsx, series-viewer.tsx, ad-slot.tsx
 │   ├── download-gate.tsx, download-countdown.tsx   # Interstitial + real timer
+│   ├── page-states.tsx                             # Skeletons + empty/error states
 ├── lib/
 │   ├── auth.ts            # Browser auth helpers (getCurrentProfile, requireAdmin)
 │   ├── admin-actions.ts   # Admin CRUD actions (client-side, role + RLS checked)
@@ -135,8 +137,10 @@ and they must be present **before** the build (they are baked into the export).
 ├── next.config.js                          # Static export settings
 ├── vercel.json                             # Vercel rewrites (primary host)
 ├── wrangler.toml, public/_redirects        # Cloudflare Pages alternative
+├── app/icon.svg, public/manifest.webmanifest          # Favicon + web manifest
 ├── supabase/
 │   ├── migrations/20260101000000_initial_schema.sql   # Tables + indexes + RLS
+│   ├── migrations/20260101010000_security_hardening.sql
 │   └── seed.sql
 ├── .env.example
 ├── SUPABASE_SETUP_BN.md    # Supabase setup guide (Bengali)
@@ -231,3 +235,28 @@ Deployment guides (Bengali):
 - **Known limits of a static site:** the download countdown is client-side (a
   determined user can extract the link) and the admin UI guard is cosmetic —
   both are backstopped by RLS, which is enforced in Postgres.
+
+## Design system
+
+Deliberately restrained so the site reads as product design rather than a
+template:
+
+| Token | Value |
+|---|---|
+| Surface | `#0A0B0E` page · `#101216` cards · hairline `rgba(255,255,255,.08)` |
+| Accent | one crimson (`#E11D38`); gold is only used for "Top" badges |
+| Radius | 14px cards, 10px buttons, pills for filters |
+| Type | native system stack (no webfont request), 13–15px body, −0.02em display tracking |
+| Motion | 150–200ms, `cubic-bezier(.22,1,.36,1)`; everything disabled under `prefers-reduced-motion` |
+
+Layout building blocks live in `app/globals.css` (`btn-*`, `chip`, `card`,
+`skeleton`, `hscroll`, `eyebrow`) and `tailwind.config.ts`.
+
+**Speed decisions**
+- No webfonts, no icon packs beyond tree-shaken `lucide-react`, no CSS-in-JS.
+- Posters render as plain `<img>` with `loading="lazy"` + `decoding="async"`.
+- `hls.js` is dynamically imported only when a page actually plays an HLS stream.
+- One shared advertisement request (60s cache in `lib/ads.ts`) instead of one per component.
+- `<link rel="preconnect">` to the Supabase origin, ready before the first query.
+- Skeleton placeholders instead of spinners, and `content-visibility: auto` on
+  below-the-fold sections.

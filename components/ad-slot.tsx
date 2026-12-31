@@ -26,7 +26,7 @@ export function AdSlot({ advertisements, placement }: AdSlotProps) {
           key={ad.id}
           aria-label={`Advertisement: ${ad.name}`}
           data-ad-placement={placement}
-          className="overflow-hidden rounded-xl border border-white/10 bg-ink-900/60"
+          className="overflow-hidden rounded-card border border-white/10 bg-ink-900/60"
         >
           <p className="border-b border-white/10 bg-white/[0.02] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-neutral-500">
             Advertisement

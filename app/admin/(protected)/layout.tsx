@@ -62,7 +62,7 @@ export default function ProtectedAdminLayout({
         <ShieldAlert className="h-8 w-8 text-gold-400" />
         <h1 className="font-display text-xl font-bold text-white">Administrator access required</h1>
         <p className="max-w-sm text-sm text-neutral-400">
-          Sign in with an account whose profile role is <code className="text-gold-300">admin</code>.
+          Sign in with an account whose profile role is <code className="text-neutral-200">admin</code>.
         </p>
         <a href="/admin/login/" className="btn-primary mt-2 text-xs">
           Go to admin login

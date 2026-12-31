@@ -25,7 +25,7 @@ export function AdvertisementManager({
 
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-gold-500/20 bg-ink-900 p-5 sm:p-6">
+      <div className="rounded-card border border-gold-500/20 bg-ink-900 p-5 sm:p-6">
         <h2 className="font-display text-lg font-bold text-white">Add Advertisement</h2>
         <p className="mt-1 text-xs text-neutral-500">
           Paste your Adsterra (or other network) ad code below. It is rendered inside a
@@ -79,7 +79,7 @@ export function AdvertisementManager({
         </form>
       </div>
 
-      <div className="rounded-xl border border-white/10 bg-ink-900 p-5 sm:p-6">
+      <div className="rounded-card border border-white/10 bg-ink-900 p-5 sm:p-6">
         <h2 className="mb-4 font-display text-lg font-bold text-white">
           Active &amp; Saved Ads ({advertisements.length})
         </h2>
@@ -113,7 +113,7 @@ export function AdvertisementManager({
                       <button
                         type="submit"
                         disabled={index === 0}
-                        className="rounded-md border border-white/10 bg-white/5 p-2 text-neutral-300 hover:text-gold-300 disabled:opacity-30"
+                        className="rounded-md border border-white/10 bg-white/5 p-2 text-neutral-300 hover:text-white disabled:opacity-30"
                         aria-label={`Move ${ad.name} up`}
                       >
                         <ArrowUp className="h-3.5 w-3.5" />
@@ -125,7 +125,7 @@ export function AdvertisementManager({
                       <button
                         type="submit"
                         disabled={index === advertisements.length - 1}
-                        className="rounded-md border border-white/10 bg-white/5 p-2 text-neutral-300 hover:text-gold-300 disabled:opacity-30"
+                        className="rounded-md border border-white/10 bg-white/5 p-2 text-neutral-300 hover:text-white disabled:opacity-30"
                         aria-label={`Move ${ad.name} down`}
                       >
                         <ArrowDown className="h-3.5 w-3.5" />
@@ -134,7 +134,7 @@ export function AdvertisementManager({
                     <form action={toggleAdvertisementAction}>
                       <input type="hidden" name="id" value={ad.id} />
                       <input type="hidden" name="is_active" value={String(!ad.is_active)} />
-                      <button type="submit" className="rounded-md border border-gold-500/30 bg-gold-500/10 px-2.5 py-2 text-[11px] font-bold text-gold-300 hover:bg-gold-500/20">
+                      <button type="submit" className="rounded-md border border-line bg-gold-500/10 px-2.5 py-2 text-[11px] font-bold text-neutral-200 hover:bg-gold-500/20">
                         {ad.is_active ? "Disable" : "Enable"}
                       </button>
                     </form>
@@ -155,7 +155,7 @@ export function AdvertisementManager({
                 </div>
 
                 <details className="mt-3">
-                  <summary className="cursor-pointer text-xs font-semibold text-neutral-400 hover:text-gold-300">
+                  <summary className="cursor-pointer text-xs font-semibold text-neutral-400 hover:text-white">
                     Edit ad code &amp; placement
                   </summary>
                   <form action={formAction} className="mt-3 grid gap-3 sm:grid-cols-2">

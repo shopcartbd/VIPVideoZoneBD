@@ -86,7 +86,7 @@ export function SeriesViewer({ series, advertisements }: SeriesViewerProps) {
 
   if (!flatEpisodes.length) {
     return (
-      <div className="rounded-xl border border-dashed border-white/15 bg-white/5 py-16 text-center">
+      <div className="rounded-card border border-dashed border-white/15 bg-white/5 py-16 text-center">
         <Tv className="mx-auto h-10 w-10 text-neutral-600" />
         <p className="mt-3 text-sm font-medium text-neutral-300">
           No published episodes yet. Check back soon!
@@ -145,7 +145,7 @@ export function SeriesViewer({ series, advertisements }: SeriesViewerProps) {
                 <button
                   type="button"
                   onClick={() => selectEpisode(previous)}
-                  className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-3 text-left transition-all hover:border-gold-500/50 hover:bg-white/10"
+                  className="flex items-center gap-3 rounded-card border border-white/10 bg-white/5 p-3 text-left transition-all hover:border-gold-500/50 hover:bg-white/10"
                 >
                   <ChevronLeft className="h-5 w-5 shrink-0 text-gold-400" />
                   <span className="min-w-0">
@@ -158,7 +158,7 @@ export function SeriesViewer({ series, advertisements }: SeriesViewerProps) {
                   </span>
                 </button>
               ) : (
-                <div className="rounded-xl border border-white/5 bg-white/[0.02] p-3 text-xs text-neutral-600">
+                <div className="rounded-card border border-white/5 bg-white/[0.02] p-3 text-xs text-neutral-600">
                   First episode
                 </div>
               )}
@@ -167,7 +167,7 @@ export function SeriesViewer({ series, advertisements }: SeriesViewerProps) {
                 <button
                   type="button"
                   onClick={() => selectEpisode(next)}
-                  className="flex items-center justify-end gap-3 rounded-xl border border-white/10 bg-white/5 p-3 text-right transition-all hover:border-gold-500/50 hover:bg-white/10"
+                  className="flex items-center justify-end gap-3 rounded-card border border-white/10 bg-white/5 p-3 text-right transition-all hover:border-gold-500/50 hover:bg-white/10"
                 >
                   <span className="min-w-0">
                     <span className="block text-[10px] font-bold uppercase tracking-wider text-neutral-500">
@@ -180,7 +180,7 @@ export function SeriesViewer({ series, advertisements }: SeriesViewerProps) {
                   <ChevronRight className="h-5 w-5 shrink-0 text-gold-400" />
                 </button>
               ) : (
-                <div className="rounded-xl border border-white/5 bg-white/[0.02] p-3 text-right text-xs text-neutral-600">
+                <div className="rounded-card border border-white/5 bg-white/[0.02] p-3 text-right text-xs text-neutral-600">
                   Latest episode
                 </div>
               )}
@@ -211,7 +211,7 @@ export function SeriesViewer({ series, advertisements }: SeriesViewerProps) {
                   className={`rounded-lg px-3.5 py-2 text-xs font-bold uppercase tracking-wider transition-all sm:text-sm ${
                     selectedSeason?.id === season.id
                       ? "bg-gradient-to-r from-crimson-600 to-crimson-500 text-white shadow-glow"
-                      : "border border-white/10 bg-white/5 text-neutral-300 hover:border-gold-500/40 hover:text-gold-300"
+                      : "border border-white/10 bg-white/5 text-neutral-300 hover:border-line hover:text-white"
                   }`}
                 >
                   {season.season_number > 0
@@ -238,10 +238,10 @@ export function SeriesViewer({ series, advertisements }: SeriesViewerProps) {
                       seasonId: selectedSeason?.id ?? "",
                     })
                   }
-                  className={`group flex w-full items-center gap-3 rounded-xl border p-2.5 text-left transition-all duration-200 sm:gap-4 sm:p-3 ${
+                  className={`group flex w-full items-center gap-3 rounded-card border p-2.5 text-left transition-all duration-200 sm:gap-4 sm:p-3 ${
                     isActive
                       ? "border-gold-500/60 bg-gradient-to-r from-crimson-700/25 to-gold-600/10 shadow-gold"
-                      : "border-white/10 bg-white/[0.03] hover:border-gold-500/40 hover:bg-white/[0.07]"
+                      : "border-white/10 bg-white/[0.03] hover:border-line hover:bg-white/[0.07]"
                   }`}
                 >
                   {/* Thumbnail */}
@@ -270,7 +270,7 @@ export function SeriesViewer({ series, advertisements }: SeriesViewerProps) {
                         EP {episode.episode_number}
                       </span>
                       {isActive && (
-                        <span className="rounded bg-gold-500/20 px-1.5 py-0.5 text-[10px] font-bold uppercase text-gold-300">
+                        <span className="rounded bg-gold-500/20 px-1.5 py-0.5 text-[10px] font-bold uppercase text-neutral-200">
                           Now Playing
                         </span>
                       )}
@@ -301,7 +301,7 @@ export function SeriesViewer({ series, advertisements }: SeriesViewerProps) {
             })}
           </div>
         ) : (
-          <p className="rounded-xl border border-dashed border-white/15 bg-white/5 py-10 text-center text-sm text-neutral-400">
+          <p className="rounded-card border border-dashed border-white/15 bg-white/5 py-10 text-center text-sm text-neutral-400">
             No episodes in this season yet.
           </p>
         )}

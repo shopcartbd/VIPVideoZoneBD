@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
-import { Crown, Menu, Search, X } from "lucide-react";
+import { Menu, Play, Search, X } from "lucide-react";
 
 const navLinks = [
   { label: "Home", href: "/" },
@@ -14,13 +14,14 @@ const navLinks = [
 
 export function SiteHeader() {
   const router = useRouter();
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "/";
   const [query, setQuery] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
+    const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -28,122 +29,167 @@ export function SiteHeader() {
 
   useEffect(() => {
     setMenuOpen(false);
+    setSearchOpen(false);
   }, [pathname]);
 
-  function handleSearch(event: FormEvent<HTMLFormElement>) {
+  useEffect(() => {
+    if (!menuOpen && !searchOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        setSearchOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen, searchOpen]);
+
+  function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const trimmed = query.trim();
-    if (trimmed) router.push(`/search?q=${encodeURIComponent(trimmed)}`);
+    if (!trimmed) return;
+    setSearchOpen(false);
+    setMenuOpen(false);
+    router.push(`/search?q=${encodeURIComponent(trimmed)}`);
   }
 
   return (
     <header
-      className={`sticky top-0 z-50 border-b transition-all duration-300 ${
-        scrolled
-          ? "border-white/10 bg-ink-950/90 shadow-lg shadow-black/40 backdrop-blur-xl"
-          : "border-white/5 bg-gradient-to-b from-ink-950/95 to-ink-950/60 backdrop-blur-md"
+      className={`sticky top-0 z-50 transition-colors duration-200 ${
+        scrolled || menuOpen || searchOpen
+          ? "border-b border-line bg-ink-950/85 backdrop-blur-xl"
+          : "border-b border-transparent bg-gradient-to-b from-ink-950/90 to-transparent"
       }`}
     >
-      <div className="container-page flex h-16 items-center gap-3 sm:h-[72px] sm:gap-6">
-        {/* Logo */}
-        <Link
-          href="/"
-          className="group flex shrink-0 items-center gap-2.5 focus:outline-none"
-          aria-label="VIPVideoZoneBD Home"
-        >
-          <span className="relative flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-crimson-600 via-crimson-500 to-gold-500 shadow-glow transition-transform duration-300 group-hover:scale-105">
-            <Crown className="h-5 w-5 text-white" strokeWidth={2.4} />
+      <div className="container-page flex h-14 items-center gap-2 sm:h-16 sm:gap-4">
+        {/* Wordmark */}
+        <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="VIPVideoZoneBD — Home">
+          <span className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-crimson-500 shadow-[0_4px_14px_-6px_rgba(225,29,56,0.9)]">
+            <Play className="ml-[1px] h-3.5 w-3.5 fill-white text-white" />
           </span>
-          <span className="font-display text-base font-extrabold tracking-tight text-white sm:text-lg">
-            VIP<span className="text-gradient-gold">VideoZone</span>
-            <span className="text-crimson-400">BD</span>
+          <span className="text-[15px] font-semibold tracking-[-0.015em] text-white">
+            VIPVideoZone<span className="text-crimson-400">BD</span>
           </span>
         </Link>
 
         {/* Desktop nav */}
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Main navigation">
-          {navLinks.map((link) => (
-            <Link
-              key={link.label}
-              href={link.href}
-              className="rounded-md px-3 py-2 text-sm font-medium text-neutral-300 transition-colors hover:bg-white/5 hover:text-gold-300"
-            >
-              {link.label}
-            </Link>
-          ))}
+        <nav className="ml-4 hidden items-center gap-1 lg:flex" aria-label="Main navigation">
+          {navLinks.map((link) => {
+            const active = link.href === "/" ? pathname === "/" : false;
+            return (
+              <Link
+                key={link.label}
+                href={link.href}
+                className={`relative rounded-md px-3 py-2 text-[13px] font-medium transition-colors ${
+                  active ? "text-white" : "text-neutral-400 hover:text-white"
+                }`}
+              >
+                {link.label}
+                {active && (
+                  <span className="absolute inset-x-3 -bottom-[1px] h-[2px] rounded-full bg-crimson-500" />
+                )}
+              </Link>
+            );
+          })}
         </nav>
 
-        {/* Search */}
-        <form onSubmit={handleSearch} className="ml-auto hidden min-w-0 flex-1 max-w-sm lg:block" role="search">
+        {/* Desktop search */}
+        <form
+          onSubmit={submitSearch}
+          role="search"
+          className="ml-auto hidden w-full max-w-[260px] lg:block"
+        >
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-neutral-500" />
             <input
               type="search"
+              name="q"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search movies, series, genres..."
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search titles…"
               aria-label="Search movies and series"
-              className="w-full rounded-lg border border-white/10 bg-white/5 py-2 pl-9 pr-3 text-sm text-white placeholder:text-neutral-500 outline-none transition-all focus:border-gold-500/60 focus:bg-white/10 focus:ring-2 focus:ring-crimson-500/20"
+              className="h-9 w-full rounded-btn border border-line bg-white/[0.04] pl-9 pr-3 text-[13px] text-white placeholder:text-neutral-500 outline-none transition-colors focus:border-line-strong focus:bg-white/[0.07]"
             />
           </div>
         </form>
 
-        {/* Mobile / tablet actions */}
-        <div className="ml-auto flex items-center gap-2 lg:hidden">
-          <Link
-            href="/search"
-            aria-label="Search"
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-neutral-300 transition-colors hover:text-gold-300"
-          >
-            <Search className="h-4 w-4" />
-          </Link>
+        {/* Mobile actions */}
+        <div className="ml-auto flex items-center gap-1 lg:hidden">
           <button
             type="button"
-            onClick={() => setMenuOpen((open) => !open)}
+            onClick={() => {
+              setSearchOpen((open) => !open);
+              setMenuOpen(false);
+            }}
+            aria-label={searchOpen ? "Close search" : "Open search"}
+            aria-expanded={searchOpen}
+            className="flex h-9 w-9 items-center justify-center rounded-btn text-neutral-300 transition-colors hover:bg-white/[0.06] hover:text-white"
+          >
+            {searchOpen ? <X className="h-[18px] w-[18px]" /> : <Search className="h-[18px] w-[18px]" />}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMenuOpen((open) => !open);
+              setSearchOpen(false);
+            }}
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-neutral-200 transition-colors hover:text-gold-300"
+            className="flex h-9 w-9 items-center justify-center rounded-btn text-neutral-300 transition-colors hover:bg-white/[0.06] hover:text-white"
           >
-            {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {menuOpen ? <X className="h-[18px] w-[18px]" /> : <Menu className="h-[18px] w-[18px]" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile / tablet search bar */}
-      <div className="container-page pb-3 lg:hidden">
-        <form onSubmit={handleSearch} role="search">
-          <div className="relative">
+      {/* Mobile search sheet */}
+      {searchOpen && (
+        <div className="border-t border-line px-4 py-3 lg:hidden">
+          <form onSubmit={submitSearch} role="search" className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500" />
             <input
               type="search"
+              name="q"
+              autoFocus
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search movies & series..."
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search movies, series, genre…"
               aria-label="Search movies and series"
-              className="w-full rounded-lg border border-white/10 bg-white/5 py-2 pl-9 pr-3 text-sm text-white placeholder:text-neutral-500 outline-none focus:border-gold-500/60"
+              className="h-11 w-full rounded-btn border border-line bg-white/[0.05] pl-10 pr-3 text-sm text-white placeholder:text-neutral-500 outline-none focus:border-line-strong"
             />
-          </div>
-        </form>
-      </div>
+          </form>
+        </div>
+      )}
 
-      {/* Mobile nav drawer */}
+      {/* Mobile menu sheet */}
       {menuOpen && (
         <nav
           aria-label="Mobile navigation"
-          className="animate-fade-in border-t border-white/10 bg-ink-900/95 px-4 py-3 lg:hidden"
+          className="animate-fade-in border-t border-line px-4 pb-4 pt-2 lg:hidden"
         >
-          <div className="container-page flex flex-col gap-1">
+          <ul className="flex flex-col">
             {navLinks.map((link) => (
-              <Link
-                key={link.label}
-                href={link.href}
-                onClick={() => setMenuOpen(false)}
-                className="rounded-lg px-3 py-2.5 text-sm font-medium text-neutral-200 transition-colors hover:bg-white/5 hover:text-gold-300"
-              >
-                {link.label}
-              </Link>
+              <li key={link.label}>
+                <Link
+                  href={link.href}
+                  className="flex items-center justify-between border-b border-line/60 py-3 text-sm font-medium text-neutral-200 last:border-0"
+                >
+                  {link.label}
+                  <span aria-hidden className="text-neutral-600">
+                    ›
+                  </span>
+                </Link>
+              </li>
             ))}
-          </div>
+            <li>
+              <Link href="/search" className="flex items-center justify-between py-3 text-sm font-medium text-neutral-200">
+                Search
+                <span aria-hidden className="text-neutral-600">
+                  ›
+                </span>
+              </Link>
+            </li>
+          </ul>
         </nav>
       )}
     </header>

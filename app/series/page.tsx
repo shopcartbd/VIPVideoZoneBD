@@ -1,6 +1,6 @@
 "use client";
 
-import { PageError, PageLoading, PageNotFound } from "@/components/page-states";
+import { DetailSkeleton, PageError, PageNotFound } from "@/components/page-states";
 import { SeriesDetailView } from "@/components/series-detail-view";
 import { getActiveAdvertisements } from "@/lib/ads";
 import { getSeriesBySlug } from "@/lib/data";
@@ -19,7 +19,7 @@ export default function SeriesDetailPage() {
     return { series, ads };
   }, slug ?? "pending");
 
-  if (slug === null || loading) return <PageLoading label="Loading series…" />;
+  if (slug === null || loading) return <DetailSkeleton />;
   if (error) return <PageError message={error} />;
   if (!data) return <PageNotFound label="Series not found" />;
 

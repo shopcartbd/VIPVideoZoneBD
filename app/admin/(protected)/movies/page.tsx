@@ -73,7 +73,7 @@ function AdminMoviesPageView() {
                     <div className="flex items-center justify-end gap-2">
                       <Link
                         href={`/admin/movies/edit?id=${movie.id}`}
-                        className="rounded-lg border border-white/10 bg-white/5 p-2 text-neutral-300 transition-colors hover:border-gold-500/50 hover:text-gold-300"
+                        className="rounded-lg border border-white/10 bg-white/5 p-2 text-neutral-300 transition-colors hover:border-gold-500/50 hover:text-white"
                         aria-label={`Edit ${movie.title}`}
                       >
                         <Pencil className="h-3.5 w-3.5" />

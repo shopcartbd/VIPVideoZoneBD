@@ -1,0 +1,13 @@
+{
+  "name": "VIPVideoZoneBD",
+  "short_name": "VIPVideoZone",
+  "description": "Watch movies and series online — HD streaming and direct downloads.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0A0B0E",
+  "theme_color": "#0A0B0E",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
