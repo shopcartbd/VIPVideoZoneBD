@@ -260,3 +260,14 @@ Layout building blocks live in `app/globals.css` (`btn-*`, `chip`, `card`,
 - `<link rel="preconnect">` to the Supabase origin, ready before the first query.
 - Skeleton placeholders instead of spinners, and `content-visibility: auto` on
   below-the-fold sections.
+
+## Sample content
+
+`supabase/sample_content.sql` inserts four titles (three movies + one series
+with three episodes) so the UI can be reviewed with real artwork. Their posters
+and backdrop are self-hosted in `public/samples/` — already resized and
+compressed (≈550 KB total, 600×900 / 1600×900), so no external image CDN is
+involved. Streams use public test files.
+
+Delete them from Admin → Movies / Series, or run the commented `DELETE` block at
+the end of that file.
