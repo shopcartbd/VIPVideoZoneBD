@@ -7,9 +7,9 @@ import { Menu, Play, Search, X } from "lucide-react";
 
 const navLinks = [
   { label: "Home", href: "/" },
-  { label: "Movies", href: "/#latest-movies" },
-  { label: "Series", href: "/#popular-series" },
-  { label: "Categories", href: "/#categories" },
+  { label: "Movies", href: "/#popular-movies" },
+  { label: "Series", href: "/#series" },
+  { label: "Categories", href: "/#browse" },
 ];
 
 export function SiteHeader() {

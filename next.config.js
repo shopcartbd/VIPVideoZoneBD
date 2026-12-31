@@ -1,29 +1,37 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   /**
-   * Cloudflare Pages (Direct Upload) serves static files only, so the whole app
-   * is exported as plain HTML/CSS/JS. Supabase is called from the browser with
-   * the public anon key and every rule is enforced by Row Level Security.
+   * Server-rendered on Vercel so TMDB data can be fetched with the secret
+   * TMDB_READ_ACCESS_TOKEN (never exposed to the browser) and cached with
+   * ISR. Admin/catalog reads still happen client-side via Supabase + RLS.
+   * NOTE: this replaces the old static export — the Cloudflare Pages
+   * direct-upload flow no longer applies to this build.
    */
-  output: "export",
 
-  /** /movie/<slug>/ → /movie/index.html — required by the "_redirects" rewrites. */
+  /** /movie/<slug>/ style URLs are kept via the rewrites below. */
   trailingSlash: true,
 
-  /** No Next.js image optimizer on a static host. */
   images: {
-    unoptimized: true,
+    remotePatterns: [
+      { protocol: "https", hostname: "image.tmdb.org", pathname: "/t/p/**" },
+    ],
   },
 
-  /**
-   * Static export cannot run middleware, Server Actions or server-side auth,
-   * therefore all data access is client-side (see lib/data.ts, lib/admin-*.ts).
-   */
   reactStrictMode: true,
-
-  /** Keep the exported build deterministic for zipping + uploading. */
-  generateEtags: false,
   poweredByHeader: false,
+
+  /**
+   * Legacy detail shells read the slug from the URL client-side
+   * (see lib/use-async.ts usePathParam), so pretty URLs rewrite to them.
+   */
+  async rewrites() {
+    return [
+      { source: "/movie/:slug", destination: "/movie/" },
+      { source: "/series/:slug", destination: "/series/" },
+      { source: "/download/movie/:slug", destination: "/download/movie/" },
+      { source: "/download/episode/:slug", destination: "/download/episode/" },
+    ];
+  },
 };
 
 module.exports = nextConfig;

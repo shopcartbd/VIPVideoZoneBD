@@ -9,9 +9,9 @@ import type { Advertisement } from "@/lib/types";
 
 const exploreLinks = [
   { label: "Home", href: "/" },
-  { label: "Movies", href: "/#latest-movies" },
-  { label: "Series", href: "/#popular-series" },
-  { label: "Categories", href: "/#categories" },
+  { label: "Movies", href: "/#popular-movies" },
+  { label: "Series", href: "/#series" },
+  { label: "Categories", href: "/#browse" },
   { label: "Search", href: "/search" },
 ];
 
@@ -57,6 +57,18 @@ export function SiteFooter() {
             <p className="mt-3 inline-flex items-center gap-1.5 text-[11px] text-neutral-500">
               <ShieldCheck className="h-3.5 w-3.5 text-neutral-600" />
               External-hosted media only
+            </p>
+            <p className="mt-4 max-w-xs text-[11px] leading-relaxed text-neutral-600">
+              Title data, posters and ratings from{" "}
+              <a
+                href="https://www.themoviedb.org/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold tracking-wide text-neutral-400 hover:text-white"
+              >
+                TMDB
+              </a>
+              . This product uses the TMDB API but is not endorsed or certified by TMDB.
             </p>
           </div>
 

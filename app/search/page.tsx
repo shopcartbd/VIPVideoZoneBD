@@ -1,32 +1,25 @@
-"use client";
-
+import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
-import { useSearchParams } from "next/navigation";
 import { ArrowLeft, Search, SearchX } from "lucide-react";
-import { MediaCard } from "@/components/media-card";
-import { searchCatalog } from "@/lib/data";
-import { PageLoading } from "@/components/page-states";
-import { useAsyncData } from "@/lib/use-async";
+import { CatalogSearch } from "@/components/catalog-search";
+import { TmdbCard } from "@/components/tmdb-card";
+import { searchTmdb } from "@/lib/tmdb";
 
-export default function SearchPage() {
-  return (
-    <Suspense fallback={<PageLoading label="Loading search…" />}>
-      <SearchView />
-    </Suspense>
-  );
+export const metadata: Metadata = {
+  title: "Search",
+  description: "Search movies and series by title on VIPVideoZoneBD.",
+};
+
+export const revalidate = 3600;
+
+interface SearchPageProps {
+  searchParams: Promise<{ q?: string }>;
 }
 
-function SearchView() {
-  const searchParams = useSearchParams();
-  const query = (searchParams.get("q") ?? "").trim();
-  const { data, loading } = useAsyncData(
-    () => searchCatalog(query),
-    query
-  );
-  const movies = data?.movies ?? [];
-  const series = data?.series ?? [];
-  const pending = loading && Boolean(query);
+export default async function SearchPage({ searchParams }: SearchPageProps) {
+  const { q } = await searchParams;
+  const query = (q ?? "").trim();
+  const tmdbResults = query ? await searchTmdb(query) : [];
 
   return (
     <div className="container-page py-8 sm:py-12">
@@ -42,7 +35,7 @@ function SearchView() {
       </h1>
       <span className="accent-line" />
 
-      <form action="/search" method="get" role="search" className="mt-6 max-w-xl">
+      <form action="/search/" method="get" role="search" className="mt-6 max-w-xl">
         <div className="relative">
           <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-neutral-500" />
           <input
@@ -60,68 +53,41 @@ function SearchView() {
         </div>
       </form>
 
-      {pending ? (
-        <PageLoading label="Searching…" />
-      ) : !query ? (
-        <div className="mt-12 flex flex-col items-center rounded-card border border-dashed border-white/15 bg-white/5 py-16 text-center">
+      {!query ? (
+        <div className="mt-12 flex flex-col items-center rounded-card border border-dashed border-white/15 bg-white/5 px-6 py-16 text-center">
           <Search className="h-10 w-10 text-neutral-600" />
-          <p className="mt-3 text-sm text-neutral-400">Enter a title or genre to start searching.</p>
-        </div>
-      ) : movies.length === 0 && series.length === 0 ? (
-        <div className="mt-12 flex flex-col items-center rounded-card border border-dashed border-white/15 bg-white/5 py-16 text-center">
-          <SearchX className="h-10 w-10 text-neutral-600" />
-          <p className="mt-3 font-display text-lg font-bold text-white">No results for &ldquo;{query}&rdquo;</p>
-          <p className="mt-1 text-sm text-neutral-400">Try a different keyword, genre or year.</p>
+          <p className="mt-3 text-sm text-neutral-400">
+            Enter a title to search our catalog and TMDB.
+          </p>
         </div>
       ) : (
         <div className="mt-10 space-y-12">
-          <p className="text-sm text-neutral-400">
-            Found <span className="font-bold text-neutral-200">{movies.length + series.length}</span>{" "}
-            {movies.length + series.length === 1 ? "result" : "results"} for &ldquo;{query}&rdquo;
-          </p>
+          <CatalogSearch query={query} />
 
-          {movies.length > 0 && (
+          {tmdbResults.length > 0 ? (
             <section>
-              <h2 className="section-title mb-5">Movies</h2>
+              <h2 className="section-title mb-5">
+                Movies &amp; series for &ldquo;{query}&rdquo;
+              </h2>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5">
-                {movies.map((movie, index) => (
-                  <MediaCard
-                    key={movie.id}
-                    href={`/movie/${movie.slug}/`}
-                    title={movie.title}
-                    posterUrl={movie.poster_url}
-                    seed={index}
-                    year={movie.release_year}
-                    quality={movie.quality}
-                    language={movie.language}
-                    genre={movie.genre}
-                    featured={movie.featured}
-                  />
+                {tmdbResults.map((item, index) => (
+                  <TmdbCard key={`${item.mediaType}-${item.id}`} title={item} seed={index} />
                 ))}
               </div>
+              <p className="mt-4 text-[11px] text-neutral-600">
+                Title data and posters from TMDB.
+              </p>
             </section>
-          )}
-
-          {series.length > 0 && (
-            <section>
-              <h2 className="section-title mb-5">Series</h2>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5">
-                {series.map((item, index) => (
-                  <MediaCard
-                    key={item.id}
-                    href={`/series/${item.slug}/`}
-                    title={item.title}
-                    posterUrl={item.poster_url}
-                    seed={index + 2}
-                    year={item.release_year}
-                    language={item.language}
-                    genre={item.genre}
-                    episodeCount={item.episodeCount}
-                    type="series"
-                  />
-                ))}
-              </div>
-            </section>
+          ) : (
+            <div className="flex flex-col items-center rounded-card border border-dashed border-white/15 bg-white/5 px-6 py-16 text-center">
+              <SearchX className="h-10 w-10 text-neutral-600" />
+              <p className="mt-3 font-display text-lg font-bold text-white">
+                No results for &ldquo;{query}&rdquo;
+              </p>
+              <p className="mt-1 text-sm text-neutral-400">
+                Try a different title or check the spelling.
+              </p>
+            </div>
           )}
         </div>
       )}
