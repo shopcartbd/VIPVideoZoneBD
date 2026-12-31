@@ -61,9 +61,8 @@ Movies & series streaming site built with **Next.js (App Router) + TypeScript + 
 - Pages are `noindex` and every external URL is validated as `http(s)`
 
 > Until Supabase keys are configured (or while the database has no published
-> content), the public site renders a built-in sample catalog from
-> `lib/demo-data.ts`. Once real published rows exist in Supabase, they replace
-> the sample catalog automatically. The admin panel requires a configured
+> content), the public site shows an honest "nothing published yet" empty
+> state — there is no sample/demo catalog any more. The admin panel requires a configured
 > Supabase project and an admin profile.
 
 ## Deployment architecture (Steps 5–6)
@@ -130,7 +129,6 @@ and they must be present **before** the build (they are baked into the export).
 │   ├── data.ts            # Public published-content queries (RLS-safe)
 │   ├── ads.ts             # Public active-ad queries
 │   ├── download-settings.ts, admin-constants.ts
-│   ├── demo-data.ts       # Preview catalog used before Supabase has content
 │   ├── utils.ts           # External video URL parsing, safe links, poster fallback
 │   ├── use-async.ts       # client data hook + static-route path parsing
 │   └── supabase/          # browser client + database types

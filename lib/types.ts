@@ -33,5 +33,4 @@ export interface HomeData {
   popularSeries: (Series & { episodeCount: number })[];
   advertisements: Advertisement[];
   settings: Record<string, string>;
-  isDemo: boolean;
 }

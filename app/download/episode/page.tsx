@@ -5,7 +5,6 @@ import { PageError, PageLoading, PageNotFound } from "@/components/page-states";
 import { getActiveAdvertisements } from "@/lib/ads";
 import { getPublishedEpisodeById } from "@/lib/data";
 import { getPublicDownloadSettings } from "@/lib/download-settings";
-import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { useAsyncData, usePathParam } from "@/lib/use-async";
 
 export default function EpisodeDownloadPage() {
@@ -42,7 +41,6 @@ export default function EpisodeDownloadPage() {
       downloadsEnabled={settings.adEnabled}
       countdown={settings.countdown}
       advertisements={advertisements}
-      demoPlaceholder={!isSupabaseConfigured()}
       backHref={`/series/${seriesSlug}/?ep=${episode.episode_number}`}
       backLabel={seriesTitle}
     />

@@ -13,7 +13,7 @@ let browserClient: SupabaseClient<Database> | null = null;
  * Supabase. On a flaky mobile connection (or when a network blocks
  * *.supabase.co) the request can hang for a very long time and the UI would
  * stay stuck on "Loading…" forever. Aborting turns that into a normal error,
- * and the data layer then falls back to its bundled sample catalog.
+ * and the page then shows its empty/error state instead of spinning forever.
  */
 const REQUEST_TIMEOUT_MS = 8000;
 
