@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "npx serve out",
+    "start": "next start",
     "lint": "next lint",
     "deploy": "wrangler pages deploy out --project-name vipvideozonebd",
     "package:out": "rm -f vipvideozonebd-cloudflare-pages.zip && cd out && zip -qr ../vipvideozonebd-cloudflare-pages.zip ."

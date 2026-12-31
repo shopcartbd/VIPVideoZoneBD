@@ -52,6 +52,7 @@ export default function RootLayout({
     <html lang="en">
       <head>
         {/* First data call happens as soon as JS boots — warm the connection now. */}
+        <link rel="preconnect" href="https://image.tmdb.org" crossOrigin="anonymous" />
         {supabaseOrigin && (
           <>
             <link rel="preconnect" href={supabaseOrigin} crossOrigin="anonymous" />

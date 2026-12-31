@@ -13,6 +13,8 @@ interface MediaCardProps {
   episodeCount?: number;
   type?: "movie" | "series";
   featured?: boolean;
+  /** TMDB-style average rating (0–10), shown as a star badge. */
+  rating?: number | null;
 }
 
 /**
@@ -34,6 +36,7 @@ export function MediaCard({
   episodeCount,
   type = "movie",
   featured = false,
+  rating,
 }: MediaCardProps) {
   const meta = [
     year ? String(year) : null,
@@ -69,11 +72,19 @@ export function MediaCard({
               </span>
             )}
           </div>
-          {quality && (
-            <span className="rounded bg-black/70 px-1.5 py-[2px] text-[10px] font-semibold text-white/90 backdrop-blur-sm">
-              {quality}
-            </span>
-          )}
+          <div className="flex flex-col items-end gap-1">
+            {quality && (
+              <span className="rounded bg-black/70 px-1.5 py-[2px] text-[10px] font-semibold text-white/90 backdrop-blur-sm">
+                {quality}
+              </span>
+            )}
+            {typeof rating === "number" && rating > 0 && (
+              <span className="flex items-center gap-1 rounded bg-black/70 px-1.5 py-[2px] text-[10px] font-semibold tabular-nums text-amber-300 backdrop-blur-sm">
+                <Star className="h-2.5 w-2.5 fill-current" />
+                {rating.toFixed(1)}
+              </span>
+            )}
+          </div>
         </div>
 
         {/* Hover play affordance (pointer devices only) */}
