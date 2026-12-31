@@ -6,9 +6,9 @@
   "installCommand": "npm install",
   "trailingSlash": true,
   "rewrites": [
-    { "source": "/movie/:path*", "destination": "/movie/index.html" },
-    { "source": "/series/:path*", "destination": "/series/index.html" },
-    { "source": "/download/movie/:path*", "destination": "/download/movie/index.html" },
-    { "source": "/download/episode/:path*", "destination": "/download/episode/index.html" }
+    { "source": "/movie/(.*)", "destination": "/movie/index.html" },
+    { "source": "/series/:path+", "destination": "/series/index.html" },
+    { "source": "/download/movie/(.*)", "destination": "/download/movie/index.html" },
+    { "source": "/download/episode/:path+", "destination": "/download/episode/index.html" }
   ]
 }
