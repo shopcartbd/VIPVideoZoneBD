@@ -1,0 +1,11 @@
+# Cloudflare Pages — static site (Direct Upload)
+# Build locally with:  npm run build       -> creates ./out
+# Deploy by ZIP:       zip -r vipvideozonebd.zip out/*   then upload in the
+#                      Cloudflare dashboard: Workers & Pages → Create → Pages →
+#                      Upload assets.
+name = "vipvideozonebd"
+compatibility_date = "2025-01-01"
+pages_build_output_dir = "out"
+
+# Optional: CLI deploy instead of the dashboard ZIP upload.
+# npx wrangler pages deploy out --project-name vipvideozonebd

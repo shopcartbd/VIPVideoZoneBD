@@ -1,0 +1,8 @@
+# Cloudflare Pages rewrites (Direct Upload).
+# Next.js static export cannot pre-render slugs that are created later through
+# the admin panel, so each detail "shell" page reads the slug from the URL and
+# fetches it from Supabase in the browser.
+/movie/*              /movie/index.html              200
+/series/*             /series/index.html             200
+/download/movie/*     /download/movie/index.html     200
+/download/episode/*   /download/episode/index.html   200
