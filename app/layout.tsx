@@ -1,16 +1,46 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { MobileTabBar } from "@/components/mobile-tab-bar";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://vip-video-zone-bd.vercel.app";
+const supabaseOrigin = (() => {
+  try {
+    return process.env.NEXT_PUBLIC_SUPABASE_URL
+      ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin
+      : null;
+  } catch {
+    return null;
+  }
+})();
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
     default: "VIPVideoZoneBD — Watch Movies & Series Online",
     template: "%s | VIPVideoZoneBD",
   },
   description:
-    "Watch and download movies and series on VIPVideoZoneBD. HD streaming from external hosts, Bangla, Hindi and English titles, updated regularly.",
+    "Stream and download movies and series on VIPVideoZoneBD — Bangla, Hindi and English titles in HD, served from authorized external hosts.",
   keywords: ["VIPVideoZoneBD", "movies", "series", "Bangla movies", "HD streaming", "download"],
+  applicationName: "VIPVideoZoneBD",
+  manifest: "/manifest.webmanifest",
+  openGraph: {
+    type: "website",
+    siteName: "VIPVideoZoneBD",
+    title: "VIPVideoZoneBD — Watch Movies & Series Online",
+    description: "HD movies and series, streaming and direct downloads.",
+    url: siteUrl,
+  },
+  robots: { index: true, follow: true },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0A0B0E",
+  colorScheme: "dark",
+  width: "device-width",
+  initialScale: 1,
 };
 
 export default function RootLayout({
@@ -20,10 +50,28 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="flex min-h-screen flex-col bg-ink-950 text-neutral-100 antialiased">
+      <head>
+        {/* First data call happens as soon as JS boots — warm the connection now. */}
+        {supabaseOrigin && (
+          <>
+            <link rel="preconnect" href={supabaseOrigin} crossOrigin="anonymous" />
+            <link rel="dns-prefetch" href={supabaseOrigin} />
+          </>
+        )}
+      </head>
+      <body className="flex min-h-screen flex-col bg-ink-950 font-sans text-neutral-200 antialiased">
+        <a
+          href="#content"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-btn focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink-950"
+        >
+          Skip to content
+        </a>
         <SiteHeader />
-        <main className="flex-1">{children}</main>
+        <main id="content" className="flex-1">
+          {children}
+        </main>
         <SiteFooter />
+        <MobileTabBar />
       </body>
     </html>
   );

@@ -35,14 +35,14 @@ export function SeriesDetailView({ series, ads }: SeriesDetailViewProps) {
         <div className="container-page relative z-10 py-8 sm:py-12">
           <Link
             href="/"
-            className="mb-6 inline-flex items-center gap-2 text-xs font-medium text-neutral-400 transition-colors hover:text-gold-300"
+            className="mb-6 inline-flex items-center gap-2 text-xs font-medium text-neutral-400 transition-colors hover:text-white"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Back to home
           </Link>
 
           <div className="flex flex-col gap-6 sm:flex-row sm:gap-8 lg:gap-10">
             <div className="mx-auto w-44 shrink-0 sm:mx-0 sm:w-52 lg:w-60">
-              <div className="aspect-[2/3] overflow-hidden rounded-xl border border-gold-500/30 shadow-2xl shadow-black/60">
+              <div className="aspect-[2/3] overflow-hidden rounded-card border border-line shadow-2xl shadow-black/60">
                 <PosterImage
                   src={series.poster_url}
                   alt={series.title}
@@ -58,7 +58,7 @@ export function SeriesDetailView({ series, ads }: SeriesDetailViewProps) {
                 <span className="inline-flex items-center gap-1 rounded-full bg-crimson-600/90 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white">
                   <Tv className="h-3 w-3" /> Series
                 </span>
-                <span className="chip border-gold-500/40 text-gold-300">
+                <span className="chip border-line text-neutral-200">
                   {series.seasons.length} {series.seasons.length === 1 ? "Season" : "Seasons"}
                 </span>
                 <span className="chip">
@@ -66,20 +66,20 @@ export function SeriesDetailView({ series, ads }: SeriesDetailViewProps) {
                 </span>
               </div>
 
-              <h1 className="mt-4 font-display text-3xl font-extrabold leading-tight text-white sm:text-4xl lg:text-5xl">
+              <h1 className="mt-4 text-2xl font-semibold leading-[1.15] tracking-[-0.02em] text-white sm:text-4xl">
                 {series.title}
               </h1>
 
               <dl className="mt-5 flex flex-wrap gap-4">
                 {series.release_year && (
                   <div className="flex items-center gap-2 text-sm text-neutral-300">
-                    <Calendar className="h-4 w-4 text-gold-500" />
+                    <Calendar className="h-4 w-4 text-neutral-500" />
                     <span>{series.release_year}</span>
                   </div>
                 )}
                 {series.language && (
                   <div className="flex items-center gap-2 text-sm text-neutral-300">
-                    <Languages className="h-4 w-4 text-gold-500" />
+                    <Languages className="h-4 w-4 text-neutral-500" />
                     <span>{series.language}</span>
                   </div>
                 )}

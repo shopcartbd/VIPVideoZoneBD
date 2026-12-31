@@ -1,7 +1,7 @@
 "use client";
 
 import { MovieDetailView } from "@/components/movie-detail-view";
-import { PageError, PageLoading, PageNotFound } from "@/components/page-states";
+import { DetailSkeleton, PageError, PageNotFound } from "@/components/page-states";
 import { getActiveAdvertisements } from "@/lib/ads";
 import { getMovieBySlug, getRelatedMovies } from "@/lib/data";
 import { useAsyncData, usePathParam } from "@/lib/use-async";
@@ -20,7 +20,7 @@ export default function MovieDetailPage() {
     return { movie, related, ads };
   }, slug ?? "pending");
 
-  if (slug === null || loading) return <PageLoading label="Loading movie…" />;
+  if (slug === null || loading) return <DetailSkeleton />;
   if (error) return <PageError message={error} />;
   if (!data) return <PageNotFound label="Movie not found" />;
 

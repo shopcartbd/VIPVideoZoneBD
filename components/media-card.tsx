@@ -1,4 +1,4 @@
-import { Play, Star, Tv } from "lucide-react";
+import { Play, Star } from "lucide-react";
 import { PosterImage } from "./poster-image";
 
 interface MediaCardProps {
@@ -15,6 +15,13 @@ interface MediaCardProps {
   featured?: boolean;
 }
 
+/**
+ * Poster card: image first, metadata underneath.
+ *
+ * Deliberately quiet — one hairline border, one small badge, a 2px lift on
+ * hover. Title and meta live outside the artwork so the poster is never
+ * covered by text.
+ */
 export function MediaCard({
   href,
   title,
@@ -28,60 +35,69 @@ export function MediaCard({
   type = "movie",
   featured = false,
 }: MediaCardProps) {
+  const meta = [
+    year ? String(year) : null,
+    language,
+    typeof episodeCount === "number" && episodeCount > 0 ? `${episodeCount} EP` : null,
+    genre ? genre.split(",")[0].trim() : null,
+  ].filter(Boolean) as string[];
+
   return (
     <a
       href={href}
-      className="group animate-slide-up block focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-500 rounded-xl"
+      className="group block rounded-card outline-none focus-visible:ring-2 focus-visible:ring-crimson-500"
     >
-      <div className="relative aspect-[2/3] overflow-hidden rounded-xl border border-white/10 bg-ink-850 shadow-lg shadow-black/30 transition-all duration-300 group-hover:-translate-y-1.5 group-hover:border-gold-500/50 group-hover:shadow-gold">
+      <div className="relative aspect-[2/3] overflow-hidden rounded-card border border-line bg-ink-850 transition-[transform,border-color,box-shadow] duration-200 ease-soft group-hover:-translate-y-0.5 group-hover:border-line-strong group-hover:shadow-lift">
         <PosterImage
           src={posterUrl}
           alt={title}
           seed={seed}
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          className="h-full w-full object-cover transition-transform duration-500 ease-soft group-hover:scale-[1.03]"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/20 to-transparent opacity-80 transition-opacity group-hover:opacity-95" />
 
-        {/* Top badges */}
-        <div className="absolute left-2 top-2 flex flex-wrap gap-1.5">
-          {featured && (
-            <span className="inline-flex items-center gap-1 rounded-md bg-gold-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-ink-950">
-              <Star className="h-2.5 w-2.5 fill-current" /> Featured
-            </span>
-          )}
-          {type === "series" && (
-            <span className="inline-flex items-center gap-1 rounded-md bg-crimson-600/90 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
-              <Tv className="h-2.5 w-2.5" /> Series
-            </span>
-          )}
+        {/* Badges */}
+        <div className="pointer-events-none absolute inset-x-2 top-2 flex items-start justify-between gap-1">
+          <div className="flex flex-col items-start gap-1">
+            {type === "series" && (
+              <span className="rounded bg-black/70 px-1.5 py-[2px] text-[10px] font-bold uppercase tracking-[0.08em] text-white/90 backdrop-blur-sm">
+                Series
+              </span>
+            )}
+            {featured && (
+              <span className="flex items-center gap-1 rounded bg-black/70 px-1.5 py-[2px] text-[10px] font-bold uppercase tracking-[0.08em] text-neutral-200 backdrop-blur-sm">
+                <Star className="h-2.5 w-2.5 fill-current" /> Top
+              </span>
+            )}
+          </div>
           {quality && (
-            <span className="rounded-md border border-white/20 bg-black/60 px-1.5 py-0.5 text-[10px] font-semibold text-gold-300 backdrop-blur">
+            <span className="rounded bg-black/70 px-1.5 py-[2px] text-[10px] font-semibold text-white/90 backdrop-blur-sm">
               {quality}
             </span>
           )}
         </div>
 
-        {/* Hover play button */}
-        <div className="absolute inset-0 flex items-center justify-center opacity-0 transition-all duration-300 group-hover:opacity-100">
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-crimson-500/95 text-white shadow-glow transition-transform duration-300 group-hover:scale-110">
-            <Play className="ml-0.5 h-5 w-5 fill-current" />
+        {/* Hover play affordance (pointer devices only) */}
+        <span className="pointer-events-none absolute inset-0 hidden items-center justify-center bg-black/25 opacity-0 transition-opacity duration-200 group-hover:opacity-100 lg:flex">
+          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white/95 text-ink-950 shadow-lift">
+            <Play className="ml-[1px] h-4 w-4 fill-current" />
           </span>
-        </div>
+        </span>
+      </div>
 
-        {/* Bottom caption */}
-        <div className="absolute inset-x-0 bottom-0 p-3">
-          <p className="font-display line-clamp-2 text-sm font-bold text-white sm:text-base">
-            {title}
+      <div className="mt-2">
+        <p className="line-clamp-2 text-[13px] font-medium leading-snug text-neutral-100 transition-colors group-hover:text-white">
+          {title}
+        </p>
+        {meta.length > 0 && (
+          <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[11px] text-neutral-500">
+            {meta.map((item, index) => (
+              <span key={`${item}-${index}`} className="flex items-center gap-1.5">
+                {index > 0 && <span aria-hidden className="text-neutral-700">·</span>}
+                <span className={index === 0 ? "tabular-nums" : undefined}>{item}</span>
+              </span>
+            ))}
           </p>
-          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-neutral-300">
-            {year && <span>{year}</span>}
-            {language && <span className="text-gold-300/90">{language}</span>}
-            {typeof episodeCount === "number" && episodeCount > 0 && (
-              <span>{episodeCount} Episodes</span>
-            )}
-            {genre && <span className="truncate text-neutral-400">{genre.split(",")[0]}</span>}
-          </div>
-        </div>
+        )}
       </div>
     </a>
   );

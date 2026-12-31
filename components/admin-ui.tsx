@@ -13,7 +13,7 @@ export function AdminPageHeader({
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="font-display text-2xl font-extrabold text-white sm:text-3xl">{title}</h1>
+        <h1 className="font-display text-2xl font-semibold text-white sm:text-3xl">{title}</h1>
         {description && <p className="mt-1 text-sm text-neutral-400">{description}</p>}
         <span className="accent-line" />
       </div>
@@ -31,7 +31,7 @@ export function AdminCard({
 }) {
   return (
     <div
-      className={`rounded-xl border border-white/10 bg-ink-900 p-5 sm:p-6 ${className}`}
+      className={`rounded-card border border-white/10 bg-ink-900 p-5 sm:p-6 ${className}`}
     >
       {children}
     </div>
@@ -68,7 +68,7 @@ export function Banner({ tone, message }: { tone: "success" | "error"; message: 
 
 export function EmptyState({ message, href, linkLabel }: { message: string; href?: string; linkLabel?: string }) {
   return (
-    <div className="rounded-xl border border-dashed border-white/15 bg-white/[0.02] px-6 py-12 text-center">
+    <div className="rounded-card border border-dashed border-white/15 bg-white/[0.02] px-6 py-12 text-center">
       <p className="text-sm text-neutral-400">{message}</p>
       {href && linkLabel && (
         <Link href={href} className="btn-primary mt-4 text-xs">
@@ -82,7 +82,7 @@ export function EmptyState({ message, href, linkLabel }: { message: string; href
 export function StatusBadge({ status }: { status: string }) {
   const styles: Record<string, string> = {
     published: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300",
-    draft: "border-gold-500/30 bg-gold-500/10 text-gold-300",
+    draft: "border-line bg-gold-500/10 text-neutral-200",
     archived: "border-white/15 bg-white/5 text-neutral-400",
   };
   return (

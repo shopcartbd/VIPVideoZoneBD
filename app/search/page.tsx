@@ -32,12 +32,12 @@ function SearchView() {
     <div className="container-page py-8 sm:py-12">
       <Link
         href="/"
-        className="mb-6 inline-flex items-center gap-2 text-xs font-medium text-neutral-400 transition-colors hover:text-gold-300"
+        className="mb-6 inline-flex items-center gap-2 text-xs font-medium text-neutral-400 transition-colors hover:text-white"
       >
         <ArrowLeft className="h-3.5 w-3.5" /> Back to home
       </Link>
 
-      <h1 className="font-display text-2xl font-extrabold text-white sm:text-3xl">
+      <h1 className="font-display text-2xl font-semibold text-white sm:text-3xl">
         Search <span className="text-gradient-gold">Catalog</span>
       </h1>
       <span className="accent-line" />
@@ -52,7 +52,7 @@ function SearchView() {
             placeholder="Search by title, genre, language or year..."
             aria-label="Search movies and series"
             autoFocus
-            className="w-full rounded-xl border border-white/15 bg-white/5 py-3 pl-12 pr-28 text-sm text-white placeholder:text-neutral-500 outline-none transition-all focus:border-gold-500/60 focus:ring-2 focus:ring-crimson-500/20"
+            className="w-full rounded-card border border-white/15 bg-white/5 py-3 pl-12 pr-28 text-sm text-white placeholder:text-neutral-500 outline-none transition-all focus:border-gold-500/60 focus:ring-2 focus:ring-crimson-500/20"
           />
           <button type="submit" className="btn-primary absolute right-1.5 top-1/2 -translate-y-1/2 px-4 py-2 text-xs">
             Search
@@ -63,12 +63,12 @@ function SearchView() {
       {pending ? (
         <PageLoading label="Searching…" />
       ) : !query ? (
-        <div className="mt-12 flex flex-col items-center rounded-xl border border-dashed border-white/15 bg-white/5 py-16 text-center">
+        <div className="mt-12 flex flex-col items-center rounded-card border border-dashed border-white/15 bg-white/5 py-16 text-center">
           <Search className="h-10 w-10 text-neutral-600" />
           <p className="mt-3 text-sm text-neutral-400">Enter a title or genre to start searching.</p>
         </div>
       ) : movies.length === 0 && series.length === 0 ? (
-        <div className="mt-12 flex flex-col items-center rounded-xl border border-dashed border-white/15 bg-white/5 py-16 text-center">
+        <div className="mt-12 flex flex-col items-center rounded-card border border-dashed border-white/15 bg-white/5 py-16 text-center">
           <SearchX className="h-10 w-10 text-neutral-600" />
           <p className="mt-3 font-display text-lg font-bold text-white">No results for &ldquo;{query}&rdquo;</p>
           <p className="mt-1 text-sm text-neutral-400">Try a different keyword, genre or year.</p>
@@ -76,7 +76,7 @@ function SearchView() {
       ) : (
         <div className="mt-10 space-y-12">
           <p className="text-sm text-neutral-400">
-            Found <span className="font-bold text-gold-300">{movies.length + series.length}</span>{" "}
+            Found <span className="font-bold text-neutral-200">{movies.length + series.length}</span>{" "}
             {movies.length + series.length === 1 ? "result" : "results"} for &ldquo;{query}&rdquo;
           </p>
 

@@ -126,7 +126,7 @@ export function SeriesForm({ series }: { series?: SeriesWithSeasons | null }) {
       {state.error && <Banner tone="error" message={state.error} />}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link href="/admin/series" className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-400 hover:text-gold-300">
+        <Link href="/admin/series" className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-400 hover:text-white">
           <ArrowLeft className="h-3.5 w-3.5" /> Back to series
         </Link>
         <button type="submit" disabled={pending} className="btn-primary">
@@ -135,7 +135,7 @@ export function SeriesForm({ series }: { series?: SeriesWithSeasons | null }) {
       </div>
 
       {/* Series details */}
-      <div className="rounded-xl border border-white/10 bg-ink-900 p-5 sm:p-6">
+      <div className="rounded-card border border-white/10 bg-ink-900 p-5 sm:p-6">
         <h2 className="mb-5 font-display text-base font-bold text-white">Series Details</h2>
         <div className="grid gap-5 sm:grid-cols-2">
           <Field label="Title *">
@@ -184,7 +184,7 @@ export function SeriesForm({ series }: { series?: SeriesWithSeasons | null }) {
         </div>
 
         {seasons.map((season, seasonIndex) => (
-          <div key={season.id ?? `new-season-${seasonIndex}`} className="rounded-xl border border-white/10 bg-ink-900 p-5">
+          <div key={season.id ?? `new-season-${seasonIndex}`} className="rounded-card border border-white/10 bg-ink-900 p-5">
             <div className="mb-4 flex flex-wrap items-end gap-3">
               <div className="w-28">
                 <Field label="Season #">

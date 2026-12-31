@@ -41,7 +41,7 @@ export function DownloadCountdown({ seconds, downloadUrl, title }: DownloadCount
   const progress = seconds > 0 ? Math.min(100, ((seconds - remaining) / seconds) * 100) : 100;
 
   return (
-    <div className="rounded-xl border border-white/10 bg-ink-950 p-5 sm:p-6">
+    <div className="rounded-card border border-white/10 bg-ink-950 p-5 sm:p-6">
       {done ? (
         <div className="animate-fade-in">
           <p className="flex items-center gap-2 font-display text-sm font-bold text-emerald-300">
@@ -67,7 +67,7 @@ export function DownloadCountdown({ seconds, downloadUrl, title }: DownloadCount
               <Timer className="h-4 w-4 text-gold-400" /> Preparing your download…
             </p>
             <span
-              className="font-display text-2xl font-extrabold tabular-nums text-gold-300"
+              className="font-display text-2xl font-semibold tabular-nums text-neutral-200"
               role="timer"
               aria-live="off"
               aria-label={`${remaining} seconds remaining`}

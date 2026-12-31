@@ -10,6 +10,10 @@ interface CategoryFilterProps {
   movies: MovieWithCategory[];
 }
 
+/**
+ * Chips + poster grid. The chips are pure client-side filtering of the
+ * already-loaded list, so switching category costs nothing.
+ */
 export function CategoryFilter({ categories, movies }: CategoryFilterProps) {
   const [selected, setSelected] = useState<string>("all");
 
@@ -23,23 +27,10 @@ export function CategoryFilter({ categories, movies }: CategoryFilterProps) {
   }, [movies, selected]);
 
   return (
-    <section id="latest-movies" className="scroll-mt-24">
-      <div className="section-heading">
-        <div>
-          <h2 className="section-title">
-            Trending &amp; <span className="text-gradient-gold">Latest Movies</span>
-          </h2>
-          <span className="accent-line" />
-        </div>
-        <span className="hidden text-xs uppercase tracking-widest text-neutral-500 sm:block">
-          {visibleMovies.length} {visibleMovies.length === 1 ? "title" : "titles"}
-        </span>
-      </div>
-
-      {/* Category filter chips */}
+    <div>
+      {/* Category chips */}
       <div
-        id="categories"
-        className="no-scrollbar mb-6 flex scroll-mt-24 gap-2 overflow-x-auto pb-1"
+        className="no-scrollbar -mx-4 mb-5 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0"
         role="group"
         aria-label="Filter movies by category"
       >
@@ -47,13 +38,13 @@ export function CategoryFilter({ categories, movies }: CategoryFilterProps) {
           type="button"
           onClick={() => setSelected("all")}
           aria-pressed={selected === "all"}
-          className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition-all duration-200 sm:text-sm ${
+          className={`shrink-0 rounded-full px-3.5 py-1.5 text-[12px] font-medium transition-colors duration-150 ${
             selected === "all"
-              ? "bg-gradient-to-r from-crimson-600 to-crimson-500 text-white shadow-glow"
-              : "border border-white/10 bg-white/5 text-neutral-300 hover:border-gold-500/40 hover:text-gold-300"
+              ? "bg-white text-ink-950"
+              : "border border-line text-neutral-300 hover:border-line-strong hover:text-white"
           }`}
         >
-          All Movies
+          All
         </button>
         {categories.map((category) => (
           <button
@@ -61,10 +52,10 @@ export function CategoryFilter({ categories, movies }: CategoryFilterProps) {
             type="button"
             onClick={() => setSelected(category.slug)}
             aria-pressed={selected === category.slug}
-            className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition-all duration-200 sm:text-sm ${
+            className={`shrink-0 rounded-full px-3.5 py-1.5 text-[12px] font-medium transition-colors duration-150 ${
               selected === category.slug
-                ? "bg-gradient-to-r from-gold-600 to-gold-500 text-ink-950 shadow-gold"
-                : "border border-white/10 bg-white/5 text-neutral-300 hover:border-gold-500/40 hover:text-gold-300"
+                ? "bg-white text-ink-950"
+                : "border border-line text-neutral-300 hover:border-line-strong hover:text-white"
             }`}
           >
             {category.name}
@@ -72,11 +63,10 @@ export function CategoryFilter({ categories, movies }: CategoryFilterProps) {
         ))}
       </div>
 
-      {/* Responsive 2-column mobile grid */}
       {visibleMovies.length > 0 ? (
         <div
           key={selected}
-          className="animate-fade-in grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5"
+          className="animate-fade-in grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 md:grid-cols-4 lg:grid-cols-5"
         >
           {visibleMovies.map((movie, index) => (
             <MediaCard
@@ -94,20 +84,20 @@ export function CategoryFilter({ categories, movies }: CategoryFilterProps) {
           ))}
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-white/15 bg-white/5 py-16 text-center">
-          <Film className="h-10 w-10 text-neutral-600" />
-          <p className="mt-3 text-sm font-medium text-neutral-300">
+        <div className="flex flex-col items-center justify-center rounded-card border border-dashed border-line bg-white/[0.02] py-14 text-center">
+          <Film className="h-8 w-8 text-neutral-600" />
+          <p className="mt-3 text-[13px] font-medium text-neutral-300">
             No movies in this category yet.
           </p>
           <button
             type="button"
             onClick={() => setSelected("all")}
-            className="mt-4 text-xs font-semibold text-gold-400 hover:text-gold-300"
+            className="mt-3 text-[12px] font-semibold text-crimson-400 transition-colors hover:text-crimson-300"
           >
             Show all movies
           </button>
         </div>
       )}
-    </section>
+    </div>
   );
 }

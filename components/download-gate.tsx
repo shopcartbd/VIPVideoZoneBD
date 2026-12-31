@@ -53,12 +53,12 @@ export function DownloadGate({
       <div className="mx-auto max-w-2xl">
         <Link
           href={backHref}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-400 transition-colors hover:text-gold-300"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-400 transition-colors hover:text-white"
         >
           <ArrowLeft className="h-3.5 w-3.5" /> Back to {backLabel}
         </Link>
 
-        <div className="mt-4 animate-slide-up overflow-hidden rounded-2xl border border-white/10 bg-ink-900 shadow-2xl shadow-black/40">
+        <div className="mt-4 animate-slide-up overflow-hidden rounded-card border border-white/10 bg-ink-900 shadow-2xl shadow-black/40">
           <div className="border-b border-white/10 bg-gradient-to-r from-crimson-900/40 via-ink-900 to-ink-900 p-5 sm:p-6">
             <div className="flex items-start gap-4">
               {poster ? (
@@ -78,7 +78,7 @@ export function DownloadGate({
                 <p className="text-[11px] font-bold uppercase tracking-wider text-gold-400">
                   {kind} download
                 </p>
-                <h1 className="mt-1 truncate font-display text-xl font-extrabold text-white sm:text-2xl">
+                <h1 className="mt-1 truncate font-display text-xl font-semibold text-white sm:text-2xl">
                   {title}
                 </h1>
                 {subtitle && <p className="mt-1 truncate text-sm text-neutral-400">{subtitle}</p>}
@@ -100,7 +100,7 @@ export function DownloadGate({
 
           <div className="space-y-5 p-5 sm:p-6">
             {!usableUrl ? (
-              <div className="rounded-xl border border-crimson-500/30 bg-crimson-600/10 p-5 text-sm text-crimson-100">
+              <div className="rounded-card border border-crimson-500/30 bg-crimson-600/10 p-5 text-sm text-crimson-100">
                 <p className="flex items-center gap-2 font-bold text-crimson-200">
                   <TriangleAlert className="h-4 w-4" /> Download unavailable
                 </p>
@@ -112,7 +112,7 @@ export function DownloadGate({
             ) : gated ? (
               <DownloadCountdown seconds={countdown} downloadUrl={usableUrl} title={title} />
             ) : (
-              <div className="rounded-xl border border-white/10 bg-ink-950 p-5">
+              <div className="rounded-card border border-white/10 bg-ink-950 p-5">
                 <p className="text-sm font-semibold text-white">Your download link is ready</p>
                 <p className="mt-1 text-xs text-neutral-400">
                   The file is hosted on an external provider and opens in a new tab.

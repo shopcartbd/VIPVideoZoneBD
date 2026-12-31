@@ -14,7 +14,7 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
-      <div className="rounded-xl border border-white/10 bg-ink-900 p-5 sm:p-6">
+      <div className="rounded-card border border-white/10 bg-ink-900 p-5 sm:p-6">
         <h2 className="mb-5 font-display text-lg font-bold text-white">Add Category</h2>
         {state.error && <Banner tone="error" message={state.error} />}
         <form action={formAction} className="space-y-4">
@@ -30,7 +30,7 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
         </form>
       </div>
 
-      <div className="rounded-xl border border-white/10 bg-ink-900 p-5 sm:p-6">
+      <div className="rounded-card border border-white/10 bg-ink-900 p-5 sm:p-6">
         <h2 className="mb-5 font-display text-lg font-bold text-white">
           Categories ({categories.length})
         </h2>
@@ -60,7 +60,7 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
                   <button
                     type="submit"
                     disabled={pending}
-                    className="rounded-md border border-gold-500/30 bg-gold-500/10 p-2 text-gold-300 hover:bg-gold-500/20"
+                    className="rounded-md border border-line bg-gold-500/10 p-2 text-neutral-200 hover:bg-gold-500/20"
                     aria-label={`Save ${category.name}`}
                   >
                     <Save className="h-3.5 w-3.5" />

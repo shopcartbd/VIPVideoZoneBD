@@ -45,7 +45,7 @@ export function AdminShell({
             <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-crimson-600 to-gold-500 shadow-glow">
               <Crown className="h-5 w-5 text-white" />
             </span>
-            <span className="font-display text-base font-extrabold text-white">
+            <span className="font-display text-base font-semibold text-white">
               VIP<span className="text-gradient-gold">Admin</span>
             </span>
           </Link>
@@ -54,7 +54,7 @@ export function AdminShell({
             <Link
               href="/"
               target="_blank"
-              className="text-xs font-medium text-neutral-400 transition-colors hover:text-gold-300"
+              className="text-xs font-medium text-neutral-400 transition-colors hover:text-white"
             >
               View Site ↗
             </Link>
@@ -89,7 +89,7 @@ export function AdminShell({
             menuOpen ? "block" : "hidden"
           } w-full shrink-0 lg:block lg:w-60`}
         >
-          <nav className="space-y-1 rounded-xl border border-white/10 bg-ink-900 p-3" aria-label="Admin navigation">
+          <nav className="space-y-1 rounded-card border border-white/10 bg-ink-900 p-3" aria-label="Admin navigation">
             {navItems.map(({ href, label, icon: Icon, exact }) => {
               const current = pathname.replace(/\/+$/, "");
               const base = href.replace(/\/+$/, "");
@@ -104,7 +104,7 @@ export function AdminShell({
                   className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all ${
                     active
                       ? "bg-gradient-to-r from-crimson-600/80 to-crimson-500/40 text-white shadow-glow"
-                      : "text-neutral-400 hover:bg-white/5 hover:text-gold-300"
+                      : "text-neutral-400 hover:bg-white/5 hover:text-white"
                   }`}
                 >
                   <Icon className="h-4 w-4 shrink-0" />

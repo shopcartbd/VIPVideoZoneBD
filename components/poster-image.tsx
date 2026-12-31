@@ -31,6 +31,7 @@ export function PosterImage({
       src={safeSrc}
       alt={alt}
       loading={loading}
+      decoding="async"
       onError={() => setFailed(true)}
       className={className}
     />

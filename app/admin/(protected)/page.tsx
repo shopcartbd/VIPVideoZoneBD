@@ -51,14 +51,14 @@ export default function AdminDashboardPage() {
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
         {cards.map(({ key, label, href, icon: Icon, color }) => (
           <Link key={key} href={href} className="group">
-            <AdminCard className="transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-gold-500/40">
+            <AdminCard className="transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-line">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold uppercase tracking-wider text-neutral-400">
                   {label}
                 </span>
                 <Icon className={`h-5 w-5 ${color}`} />
               </div>
-              <p className="mt-3 font-display text-3xl font-extrabold text-white sm:text-4xl">
+              <p className="mt-3 font-display text-3xl font-semibold text-white sm:text-4xl">
                 {stats[key]}
               </p>
             </AdminCard>
@@ -70,7 +70,7 @@ export default function AdminDashboardPage() {
         <AdminCard>
           <div className="mb-4 flex items-center justify-between">
             <h2 className="font-display text-lg font-bold text-white">Recent Movies</h2>
-            <Link href="/admin/movies" className="text-xs font-semibold text-gold-400 hover:text-gold-300">
+            <Link href="/admin/movies" className="text-xs font-semibold text-gold-400 hover:text-white">
               Manage all →
             </Link>
           </div>
@@ -80,7 +80,7 @@ export default function AdminDashboardPage() {
                 <li key={movie.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
                   <Link
                     href={`/admin/movies/${movie.id}/edit`}
-                    className="truncate font-medium text-neutral-200 hover:text-gold-300"
+                    className="truncate font-medium text-neutral-200 hover:text-white"
                   >
                     {movie.title}
                   </Link>
@@ -98,7 +98,7 @@ export default function AdminDashboardPage() {
         <AdminCard>
           <div className="mb-4 flex items-center justify-between">
             <h2 className="font-display text-lg font-bold text-white">Recent Series</h2>
-            <Link href="/admin/series" className="text-xs font-semibold text-gold-400 hover:text-gold-300">
+            <Link href="/admin/series" className="text-xs font-semibold text-gold-400 hover:text-white">
               Manage all →
             </Link>
           </div>
@@ -108,7 +108,7 @@ export default function AdminDashboardPage() {
                 <li key={item.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
                   <Link
                     href={`/admin/series/${item.slug}/edit`}
-                    className="truncate font-medium text-neutral-200 hover:text-gold-300"
+                    className="truncate font-medium text-neutral-200 hover:text-white"
                   >
                     {item.title}
                   </Link>
