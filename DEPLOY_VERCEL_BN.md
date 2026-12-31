@@ -110,14 +110,32 @@ Environment Variable শুধু নতুন বিল্ডে কাজ ক�
 
 ---
 
-## ৮. টেকনিক্যাল সারসংক্ষেপ
+## ৮. কেন `vercel.json`-এ `frame null` / `outputDirectory` দরকার
+
+সাইটটি **static export** (`next build` → `out/` ফোল্ডার)। Vercel ডিফল্টভাবে এটাকে “Next.js প্রজেক্ট” ধরে নিজের রাউটিং চালায়, ফলে `vercel.json`-এর `rewrites` কাজ করে না — তখন `/movie/<slug>/` এর মতো গভীর লিংক ৪০৪ দেখায়।
+
+তাই `vercel.json`-এ লেখা আছে:
+
+```json
+{
+  "framework": null,
+  "buildCommand": "npm run build",
+  "outputDirectory": "out",
+  "trailingSlash": true,
+  "rewrites": [ ... ]
+}
+```
+
+এর মানে Vercel এটাকে সাধারণ **স্ট্যাটিক সাইট** হিসেবে ধরে, `out/` ফোল্ডার সার্ভ করে, এবং rewrite নিয়মগুলো ঠিকভাবে চালায়। **এই ফাইলটা মুছবেন না** — মুছলে আবার গভীর লিংক ৪০৪ দেবে।
+
+## ৯. টেকনিক্যাল সারসংক্ষেপ
 
 | বিষয় | মান |
 |---|---|
 | হোস্ট | Vercel (GitHub `main` → auto deploy) |
 | প্রোডাকশন লিংক | https://vip-video-zone-bd.vercel.app |
 | Next.js | `output: "export"` (স্ট্যাটিক), `trailingSlash: true` |
-| রাউটিং ফিক্স | `vercel.json` → `rewrites` (`/movie/:path*` → `/movie/index.html` ইত্যাদি) |
+| রাউটিং ফিক্স | `vercel.json` → `framework: null` + `outputDirectory: "out"` + `rewrites` (`/movie/:path*` → `/movie/index.html` ইত্যাদি) |
 | ডাটা | ব্রাউজারে Supabase (anon key), RLS দিয়ে সুরক্ষা |
 | এনভায়রনমেন্ট | Vercel → Settings → Environment Variables (বিল্ডের সময় ফাইলে বসে) |
 | অল্টারনেটিভ হোস্ট | Cloudflare Pages (ZIP) — `DEPLOY_CLOUDFLARE_BN.md` |
