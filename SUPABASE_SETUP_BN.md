@@ -19,6 +19,7 @@
 > | সাইট সেটিংস | ৭টি (`download_ad_countdown = 10`, `download_ad_enabled = false`) |
 > | Auth | Site URL = `https://vip-video-zone-bd.vercel.app`, redirect allow-list সেট, পাবলিক সাইন-আপ বন্ধ |
 > | অ্যাডমিন ইউজার | `01319433847faruk@gmail.com` (role = `admin`, ইমেইল কনফার্মড) |
+> | সিকিউরিটি হার্ডেনিং | ✅ `supabase/migrations/20260101010000_security_hardening.sql` প্রয়োগ করা — `anon` সম্পূর্ণ read-only, `TRUNCATE` বন্ধ, INSERT-এও রোল-এস্কেলেশন ব্লক, ফাংশনে `search_path=''` |
 >
 > **অ্যাডমিন প্যানেল:** `https://vip-video-zone-bd.vercel.app/admin/login/`
 > প্রথমবার লগইনের পর পাসওয়ার্ড বদলে নিন — Supabase Dashboard → **Authentication → Users** → ইউজার → **⋯ → Reset password**।
@@ -33,6 +34,26 @@
 4. প্রজেক্টের নাম দিন, যেমন: `vipvideozonebd`।
 5. ডাটাবেসের পাসওয়ার্ড (Database Password) তৈরি করে সংরক্ষণ করুন।
 6. **Create new project** বাটনে ক্লিক করুন। প্রজেক্ট তৈরি হতে ১–২ মিনিট লাগতে পারে।
+
+---
+
+## ধাপ ১.৫: সিকিউরিটি হার্ডেনিং মাইগ্রেশন (জরুরি)
+
+প্রথম মাইগ্রেশনের পরে **অবশ্যই** এটি চালান:
+
+1. Supabase → **SQL Editor** → **New query**
+2. `supabase/migrations/20260101010000_security_hardening.sql` ফাইলের পুরো কোড পেস্ট করুন → **Run**
+
+এটি যা করে:
+
+| সমস্যা | সমাধান |
+|---|---|
+| `anon` রোলের টেবিলে লেখার পারমিশন ছিল | `REVOKE INSERT/UPDATE/DELETE/TRUNCATE` → ভিজিটর সম্পূর্ণ read-only |
+| `TRUNCATE`-এ RLS কাজ করে না (যে কেউ টেবিল খালি করতে পারত) | `authenticated` থেকে `TRUNCATE` বাতিল |
+| নন-অ্যাডমিন নিজের profile **INSERT** করে `role='admin'` বসাতে পারত | ট্রিগার এখন `BEFORE INSERT OR UPDATE`; role জোর করে `'user'` |
+| SECURITY DEFINER ফাংশনে `search_path` ঝুঁকি | `search_path = ''` |
+
+> একবার চালালেই হবে — পুনরায় চালালেও সমস্যা নেই (idempotent)।
 
 ---
 

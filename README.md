@@ -205,3 +205,29 @@ for the admin panel.
 Deployment guides (Bengali):
 [DEPLOY_VERCEL_BN.md](./DEPLOY_VERCEL_BN.md) — Vercel (live host, auto-deploy) ·
 [DEPLOY_CLOUDFLARE_BN.md](./DEPLOY_CLOUDFLARE_BN.md) — Cloudflare Pages (ZIP).
+
+## Security
+
+- **No secrets in the browser.** Only the Supabase anon/publishable key ships
+  (`NEXT_PUBLIC_*`); `service_role` is never referenced anywhere.
+- **RLS is the real gate.** 8 tables, 18 policies; public reads are limited to
+  published rows, writes require `profiles.role = 'admin'`.
+- **Hardening migration** — `supabase/migrations/20260101010000_security_hardening.sql`:
+  `anon` is read-only at the *grant* level, `TRUNCATE` is revoked from
+  `authenticated` (RLS does not filter TRUNCATE), the profile-role trigger also
+  fires on `INSERT` (no self-promotion to admin), and definer/trigger functions
+  run with an empty `search_path`.
+- **Headers** — `vercel.json` sets `X-Content-Type-Options`, `X-Frame-Options`,
+  `Referrer-Policy`, `Permissions-Policy` everywhere, plus `noindex` and
+  `no-store` for `/admin/*`. A strict CSP is intentionally omitted because ad
+  snippets run in `srcdoc` iframes, which inherit the parent CSP.
+- **Ad snippets are sandboxed** in an iframe (`allow-scripts` only) — they can
+  never touch the page DOM or the admin session. No `dangerouslySetInnerHTML`
+  and no `eval` anywhere in the app.
+- **URL validation** (`isSafeHttpUrl`) rejects `javascript:`/`data:` links in
+  video and download fields.
+- **Dependency audit** — `npm audit` reports 0 vulnerabilities; `next`'s nested
+  `postcss` 8.4.31 is overridden to 8.5.35 in `package.json` (`overrides`).
+- **Known limits of a static site:** the download countdown is client-side (a
+  determined user can extract the link) and the admin UI guard is cosmetic —
+  both are backstopped by RLS, which is enforced in Postgres.

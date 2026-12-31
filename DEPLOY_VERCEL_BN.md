@@ -164,3 +164,21 @@ Environment Variable শুধু নতুন বিল্ডে কাজ ক�
 > ⚠️ `.env.production`-এ কখনো `service_role` / `sb_secret_...` কী দেবেন না। ওটা সিক্রেট; সাইট সেটা ব্যবহারও করে না।
 >
 > Supabase প্রজেক্ট বদলালে শুধু এই এক ফাইলের দুটি লাইন বদলে push দিলেই হবে।
+
+---
+
+## ১১. সিকিউরিটি হেডার (স্বয়ংক্রিয়)
+
+`vercel.json`-এ নিচের হেডারগুলো সেট করা আছে — ডিপ্লয় করলেই সব পেজে যায়, কিছু করতে হবে না:
+
+| হেডার | কাজ |
+|---|---|
+| `X-Content-Type-Options: nosniff` | ব্রাউজার ফাইল টাইপ ভুল ধরার চেষ্টা বন্ধ |
+| `X-Frame-Options: SAMEORIGIN` | **ক্লিকজ্যাকিং** রোধ — অন্য সাইট আপনার পেজ iframe-এ ঢোকাতে পারবে না |
+| `Referrer-Policy: strict-origin-when-cross-origin` | বাইরের সাইটে পুরো URL লিক হয় না |
+| `Permissions-Policy` | ক্যামেরা/মাইক্রোফোন/লোকেশন বন্ধ |
+| `X-Robots-Tag: noindex` + `Cache-Control: no-store` (শুধু `/admin/`) | অ্যাডমিন প্যানেল Google-এ যাবে না, ক্যাশেও থাকবে না |
+
+**যাচাই:** ব্রাউজারে সাইট খুলে F12 → **Network** → প্রথম রিকোয়েস্টে ক্লিক → **Response Headers** — উপরের হেডারগুলো দেখা যাবে।
+
+> কঠোর CSP (`Content-Security-Policy`) ইচ্ছাকৃতভাবে দেওয়া হয়নি: Adsterra-র কোড `srcdoc` iframe-এ চলে, আর `srcdoc` প্যারেন্টের CSP ইনহেরিট করে — তাই কড়া `script-src` দিলে **বিজ্ঞাপন বন্ধ হয়ে যাবে**। বিজ্ঞাপন সেট করার পর আলাদা করে CSP (প্রথমে Report-Only) টেস্ট করা উচিত।
