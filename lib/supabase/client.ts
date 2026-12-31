@@ -7,6 +7,28 @@ import type { Database } from "./database.types";
 let browserClient: SupabaseClient<Database> | null = null;
 
 /**
+ * Abort Supabase requests that take too long.
+ *
+ * The whole site is static; every read goes straight from the browser to
+ * Supabase. On a flaky mobile connection (or when a network blocks
+ * *.supabase.co) the request can hang for a very long time and the UI would
+ * stay stuck on "Loading…" forever. Aborting turns that into a normal error,
+ * and the data layer then falls back to its bundled sample catalog.
+ */
+const REQUEST_TIMEOUT_MS = 8000;
+
+function fetchWithTimeout(
+  input: RequestInfo | URL,
+  init?: RequestInit
+): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  return fetch(input, { ...init, signal: controller.signal }).finally(() =>
+    clearTimeout(timer)
+  );
+}
+
+/**
  * Single Supabase client for the browser (static deployment).
  *
  * The public anon key is safe to ship: every read/write is enforced by
@@ -17,7 +39,8 @@ export function createClient(): SupabaseClient<Database> {
   if (!browserClient) {
     browserClient = createBrowserClient<Database>(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+      { global: { fetch: fetchWithTimeout } }
     );
   }
   return browserClient;
