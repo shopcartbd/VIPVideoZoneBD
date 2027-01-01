@@ -4,7 +4,7 @@ import { HomeCatalog } from "@/components/home-catalog";
 import { MediaRow } from "@/components/media-row";
 import { TmdbCard } from "@/components/tmdb-card";
 import { TmdbHero } from "@/components/tmdb-hero";
-import { AdPlaceholder } from "@/components/ad-placeholder";
+import { AdSlot } from "@/components/ad-slot";
 import { RecentlyViewedRow } from "@/components/watchlist";
 import { getTmdbHomeData, type TmdbTitle } from "@/lib/tmdb";
 
@@ -117,7 +117,7 @@ export default async function HomePage() {
 
           <TmdbRow id="trending" eyebrow="This week" title="Trending now" titles={tmdb.trending} seeAllHref="/browse/trending/" />
           <TmdbRow id="popular-movies" eyebrow="Most watched" title="Popular movies" titles={tmdb.popularMovies} seeAllHref="/browse/movies/" />
-          <AdPlaceholder placement="home_between_rows" />
+          <AdSlot placement="home_mid" />
 
           <TmdbRow id="bangla" eyebrow="বাংলা সিনেমা" title="Bangla movies" titles={tmdb.banglaMovies} seeAllHref="/browse/bangla/" />
           <TmdbRow id="hindi" eyebrow="Bollywood & more" title="Hindi movies" titles={tmdb.hindiMovies} seeAllHref="/browse/hindi/" />

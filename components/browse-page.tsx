@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { TmdbCard } from "@/components/tmdb-card";
-import { AdPlaceholder } from "@/components/ad-placeholder";
 import {
   browseTmdb,
   TMDB_GENRE_FILTERS,
@@ -160,7 +159,6 @@ export async function BrowsePage({
             ))}
           </div>
 
-          <AdPlaceholder placement="browse_below_grid" className="mt-10" />
 
           <nav
             aria-label="Browse pages"
