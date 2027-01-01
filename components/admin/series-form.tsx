@@ -161,6 +161,14 @@ export function SeriesForm({ series }: { series?: SeriesWithSeasons | null }) {
           <Field label="Genre" hint="Comma-separated">
             <input name="genre" defaultValue={series?.genre ?? ""} placeholder="Crime, Drama" className={fieldClass} />
           </Field>
+          <div className="sm:col-span-2">
+            <Field
+              label="Official / Legal Watch URL"
+              hint="Optional. Only an official platform page, official channel, or content you own/have rights to. Shown publicly as “Watch officially”. Do not add download links for copyrighted series."
+            >
+              <input name="official_watch_url" type="url" defaultValue={series?.official_watch_url ?? ""} placeholder="https://official-platform.example/title" className={fieldClass} />
+            </Field>
+          </div>
           <Field label="Status">
             <select name="status" defaultValue={defaultStatus} className={fieldClass}>
               <option value="published">Published</option>

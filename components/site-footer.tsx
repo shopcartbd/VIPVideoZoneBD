@@ -9,9 +9,10 @@ import type { Advertisement } from "@/lib/types";
 
 const exploreLinks = [
   { label: "Home", href: "/" },
-  { label: "Movies", href: "/#popular-movies" },
-  { label: "Series", href: "/#series" },
-  { label: "Categories", href: "/#browse" },
+  { label: "Movies", href: "/browse/movies/" },
+  { label: "Series", href: "/browse/series/" },
+  { label: "Bangla", href: "/browse/bangla/" },
+  { label: "Hindi", href: "/browse/hindi/" },
   { label: "Search", href: "/search" },
 ];
 

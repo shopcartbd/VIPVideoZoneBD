@@ -104,6 +104,18 @@ export function MovieForm({
         </div>
       </div>
 
+      <div className="rounded-card border border-emerald-500/20 bg-ink-900 p-5 sm:p-6">
+        <h2 className="mb-1 font-display text-base font-bold text-white">Official / Legal Watch Link</h2>
+        <p className="mb-5 text-xs text-neutral-500">
+          Optional. Only an official platform page, an official channel (e.g. YouTube), or
+          content you own or have rights to. Shown publicly as “Watch officially”.
+          Do not add download links for copyrighted movies.
+        </p>
+        <Field label="Official Watch URL" hint="e.g. official streaming platform page for this title">
+          <input name="official_watch_url" type="url" defaultValue={movie?.official_watch_url ?? ""} placeholder="https://official-platform.example/title" className={fieldClass} />
+        </Field>
+      </div>
+
       <div className="rounded-card border border-white/10 bg-ink-900 p-5 sm:p-6">
         <h2 className="mb-5 font-display text-base font-bold text-white">Publishing</h2>
         <div className="grid gap-5 sm:grid-cols-2">

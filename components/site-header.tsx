@@ -7,9 +7,11 @@ import { Menu, Play, Search, X } from "lucide-react";
 
 const navLinks = [
   { label: "Home", href: "/" },
-  { label: "Movies", href: "/#popular-movies" },
-  { label: "Series", href: "/#series" },
-  { label: "Categories", href: "/#browse" },
+  { label: "Movies", href: "/browse/movies/" },
+  { label: "Series", href: "/browse/series/" },
+  { label: "Bangla", href: "/browse/bangla/" },
+  { label: "Hindi", href: "/browse/hindi/" },
+  { label: "Top Rated", href: "/browse/top-rated/" },
 ];
 
 export function SiteHeader() {
@@ -75,7 +77,7 @@ export function SiteHeader() {
         {/* Desktop nav */}
         <nav className="ml-4 hidden items-center gap-1 lg:flex" aria-label="Main navigation">
           {navLinks.map((link) => {
-            const active = link.href === "/" ? pathname === "/" : false;
+            const active = link.href === "/" ? pathname === "/" : pathname.startsWith(link.href);
             return (
               <Link
                 key={link.label}
