@@ -4,6 +4,8 @@ import { HomeCatalog } from "@/components/home-catalog";
 import { MediaRow } from "@/components/media-row";
 import { TmdbCard } from "@/components/tmdb-card";
 import { TmdbHero } from "@/components/tmdb-hero";
+import { AdPlaceholder } from "@/components/ad-placeholder";
+import { RecentlyViewedRow } from "@/components/watchlist";
 import { getTmdbHomeData, type TmdbTitle } from "@/lib/tmdb";
 
 export const metadata: Metadata = {
@@ -60,9 +62,39 @@ function TmdbRow({
 
 export default async function HomePage() {
   const tmdb = await getTmdbHomeData();
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://vip-video-zone-bd.vercel.app").replace(/\/$/, "");
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        name: "VIPVideoZoneBD",
+        url: `${siteUrl}/`,
+        potentialAction: {
+          "@type": "SearchAction",
+          target: `${siteUrl}/search/?q={query}`,
+          "query-input": "required name=query",
+        },
+      },
+      {
+        "@type": "ItemList",
+        name: "Trending now",
+        itemListElement: tmdb.trending.slice(0, 10).map((title, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name: title.title,
+          url: `${siteUrl}/title/${title.mediaType}/${title.id}/`,
+        })),
+      },
+    ],
+  };
 
   return (
     <div className="container-page pb-10 pt-4 sm:pt-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       {tmdb.available ? (
         <div className="space-y-10 sm:space-y-12">
           <TmdbHero titles={tmdb.trending} />
@@ -81,8 +113,12 @@ export default async function HomePage() {
             </div>
           </nav>
 
+          <RecentlyViewedRow />
+
           <TmdbRow id="trending" eyebrow="This week" title="Trending now" titles={tmdb.trending} seeAllHref="/browse/trending/" />
           <TmdbRow id="popular-movies" eyebrow="Most watched" title="Popular movies" titles={tmdb.popularMovies} seeAllHref="/browse/movies/" />
+          <AdPlaceholder placement="home_between_rows" />
+
           <TmdbRow id="bangla" eyebrow="বাংলা সিনেমা" title="Bangla movies" titles={tmdb.banglaMovies} seeAllHref="/browse/bangla/" />
           <TmdbRow id="hindi" eyebrow="Bollywood & more" title="Hindi movies" titles={tmdb.hindiMovies} seeAllHref="/browse/hindi/" />
           <TmdbRow id="top-rated" eyebrow="All-time best" title="Top rated" titles={tmdb.topRatedMovies} seeAllHref="/browse/top-rated/" />

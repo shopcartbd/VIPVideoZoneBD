@@ -21,10 +21,17 @@ export async function generateMetadata({
   return {
     title: `${meta.title} — VIPVideoZoneBD`,
     description: meta.description,
+    alternates: { canonical: `/browse/${collection}/` },
     openGraph: {
       title: `${meta.title} — VIPVideoZoneBD`,
       description: meta.description,
       type: "website",
+      url: `/browse/${collection}/`,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${meta.title} — VIPVideoZoneBD`,
+      description: meta.description,
     },
   };
 }

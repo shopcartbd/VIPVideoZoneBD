@@ -15,14 +15,14 @@ import { useSearchParams } from "next/navigation";
 import { getAdminCatalog } from "@/lib/admin-data";
 import { PageLoading } from "@/components/page-states";
 import { useAsyncData } from "@/lib/use-async";
-import { AdminCard, AdminPageHeader } from "@/components/admin-ui";
+import { AdminCard, AdminPageHeader, StatusBadge } from "@/components/admin-ui";
 
 const cards = [
   { key: "movies", label: "Total Movies", href: "/admin/movies", icon: Film, color: "text-crimson-400" },
   { key: "series", label: "Total Series", href: "/admin/series", icon: Tv, color: "text-gold-400" },
   { key: "episodes", label: "Episodes", href: "/admin/series", icon: Clapperboard, color: "text-sky-400" },
   { key: "categories", label: "Categories", href: "/admin/categories", icon: Tag, color: "text-purple-400" },
-  { key: "downloads", label: "Download Links", href: "/admin/movies", icon: Download, color: "text-emerald-400" },
+  { key: "downloads", label: "Titles With Links", href: "/admin/movies", icon: Download, color: "text-emerald-400" },
   { key: "activeAds", label: "Active Ads", href: "/admin/advertisements", icon: Megaphone, color: "text-amber-400" },
 ] as const;
 
@@ -35,7 +35,7 @@ export default function AdminDashboardPage() {
     <div>
       <AdminPageHeader
         title="Dashboard"
-        description="Overview of your catalog, downloads and advertisements."
+        description="Overview of your catalog and site. Import from TMDB, add official links, publish."
         action={
           <div className="flex flex-wrap gap-2">
             <Link href="/admin/movies/new" className="btn-primary text-xs">
@@ -44,9 +44,25 @@ export default function AdminDashboardPage() {
             <Link href="/admin/series/new" className="btn-ghost text-xs">
               <Plus className="h-4 w-4" /> Add Series
             </Link>
+            <Link href="/admin/tmdb" className="btn-ghost text-xs">
+              <Download className="h-4 w-4" /> TMDB Import
+            </Link>
           </div>
         }
       />
+
+      {(movies.some((m) => m.status === "draft") || series.some((s) => s.status === "draft")) && (
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-card border border-gold-500/25 bg-gold-500/[0.06] px-4 py-3">
+          <p className="text-[13px] text-neutral-300">
+            <span className="font-semibold text-white">
+              {movies.filter((m) => m.status === "draft").length + series.filter((s) => s.status === "draft").length} draft
+              {movies.filter((m) => m.status === "draft").length + series.filter((s) => s.status === "draft").length === 1 ? "" : "s"}
+            </span>{" "}
+            waiting — add an official/legal watch link and publish when ready.
+          </p>
+          <Link href="/admin/tmdb" className="btn-ghost text-xs">Open TMDB Import</Link>
+        </div>
+      )}
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
         {cards.map(({ key, label, href, icon: Icon, color }) => (
@@ -84,14 +100,17 @@ export default function AdminDashboardPage() {
                   >
                     {movie.title}
                   </Link>
-                  <span className="shrink-0 text-xs text-neutral-500">
-                    {movie.release_year ?? "—"}
+                  <span className="flex shrink-0 items-center gap-2">
+                    <StatusBadge status={movie.status} />
+                    <span className="text-xs tabular-nums text-neutral-500">
+                      {movie.release_year ?? "—"}
+                    </span>
                   </span>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-neutral-500">No movies yet. Add your first movie to get started.</p>
+            <p className="text-sm text-neutral-500">No movies yet. Import one from TMDB or add your first movie to get started.</p>
           )}
         </AdminCard>
 
@@ -112,8 +131,11 @@ export default function AdminDashboardPage() {
                   >
                     {item.title}
                   </Link>
-                  <span className="shrink-0 text-xs text-neutral-500">
-                    {item.episodeCount} eps
+                  <span className="flex shrink-0 items-center gap-2">
+                    <StatusBadge status={item.status} />
+                    <span className="text-xs tabular-nums text-neutral-500">
+                      {item.episodeCount} eps
+                    </span>
                   </span>
                 </li>
               ))}

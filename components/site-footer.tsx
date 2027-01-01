@@ -14,6 +14,7 @@ const exploreLinks = [
   { label: "Bangla", href: "/browse/bangla/" },
   { label: "Hindi", href: "/browse/hindi/" },
   { label: "Search", href: "/search" },
+  { label: "My watchlist", href: "/watchlist/" },
 ];
 
 const infoLinks = [

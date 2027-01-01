@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Clapperboard, Star, Tv } from "lucide-react";
 import { MediaRow } from "@/components/media-row";
 import { TmdbCard } from "@/components/tmdb-card";
+import { AdPlaceholder } from "@/components/ad-placeholder";
+import { RecordRecentView, ShareButton, WatchlistButton } from "@/components/watchlist";
 import {
   getTmdbDetails,
   tmdbBackdropUrl,
@@ -42,11 +44,19 @@ export async function generateMetadata({ params }: TitlePageProps): Promise<Meta
     description:
       details.overview ||
       `${details.title} — poster, rating, trailer, cast and where to watch in Bangladesh.`,
+    alternates: { canonical: `/title/${parsed.mediaType}/${parsed.tmdbId}/` },
     openGraph: {
       title: details.title,
       description: details.overview,
       type: parsed.mediaType === "tv" ? "video.tv_show" : "video.movie",
+      url: `/title/${parsed.mediaType}/${parsed.tmdbId}/`,
       images: backdrop || poster ? [{ url: (backdrop ?? poster) as string }] : undefined,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: details.title,
+      description: details.overview,
+      images: backdrop || poster ? [(backdrop ?? poster) as string] : undefined,
     },
   };
 }
@@ -110,8 +120,43 @@ export default async function TmdbTitlePage({ params }: TitlePageProps) {
     details.genres.length ? details.genres.join(" · ") : null,
   ].filter(Boolean) as string[];
 
+  const savedItem = {
+    key: `${parsed.mediaType}-${parsed.tmdbId}`,
+    href: `/title/${parsed.mediaType}/${parsed.tmdbId}/`,
+    title: details.title,
+    posterUrl: tmdbPosterUrl(details.posterPath, "w342"),
+    year: details.year,
+    rating: details.rating,
+    language: tmdbLanguageName(details.originalLanguage),
+    genre: details.genres[0] ?? null,
+    type: parsed.mediaType === "tv" ? ("series" as const) : ("movie" as const),
+  };
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": parsed.mediaType === "tv" ? "TVSeries" : "Movie",
+    name: details.title,
+    description: details.overview || undefined,
+    image: poster ?? undefined,
+    datePublished: details.year ? String(details.year) : undefined,
+    genre: details.genres.length ? details.genres : undefined,
+    aggregateRating:
+      details.rating && details.voteCount > 0
+        ? {
+            "@type": "AggregateRating",
+            ratingValue: details.rating,
+            ratingCount: details.voteCount,
+            bestRating: 10,
+          }
+        : undefined,
+  };
+
   return (
     <div className="pb-12">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <RecordRecentView item={savedItem} />
       {/* Backdrop hero */}
       <section className="relative isolate overflow-hidden border-b border-line bg-ink-900">
         {backdrop && (
@@ -140,7 +185,7 @@ export default async function TmdbTitlePage({ params }: TitlePageProps) {
                 alt={details.title}
                 width={342}
                 height={513}
-                priority
+                sizes="(max-width: 640px) 144px, 192px"
                 className="aspect-[2/3] w-36 shrink-0 rounded-card border border-line object-cover shadow-lift sm:w-48"
               />
             )}
@@ -195,6 +240,8 @@ export default async function TmdbTitlePage({ params }: TitlePageProps) {
                     <Tv className="h-3.5 w-3.5" /> Where to watch
                   </a>
                 )}
+                <WatchlistButton item={savedItem} large />
+                <ShareButton title={details.title} />
               </div>
             </div>
           </div>
@@ -256,6 +303,8 @@ export default async function TmdbTitlePage({ params }: TitlePageProps) {
             </div>
           </section>
         )}
+
+        <AdPlaceholder placement="title_below_content" />
 
         {details.cast.length > 0 && (
           <section>

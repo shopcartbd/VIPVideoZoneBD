@@ -8,7 +8,7 @@ import {
   tmdbBackdropUrl,
   tmdbLanguageName,
   type TmdbTitle,
-} from "@/lib/tmdb";
+} from "@/lib/tmdb-shared";
 
 /**
  * Homepage hero for TMDB trending titles: full-bleed backdrop, rating /

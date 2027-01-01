@@ -6,14 +6,19 @@ interface AdSlotProps {
 }
 
 /**
- * Renders every active advertisement configured for a placement (Adsterra or
- * any other network). Ad snippets run inside a sandboxed iframe, so third-party
- * ad scripts cannot read the site's DOM, cookies or Supabase session.
+ * Renders active advertisements configured for a placement — but ONLY when
+ * NEXT_PUBLIC_ADS_ENABLED=true. Default is OFF: Omar will add Adsterra later,
+ * and until then no ad code runs and nothing renders (no layout shift).
  *
- * Rendering happens on page view only — nothing here simulates views or
- * clicks, and ads are never hidden or overlaid on the page controls.
+ * IMPORTANT: enabling ads makes the site commercial; the TMDB plan in use is
+ * personal/non-commercial and must be upgraded/licensed before ads go live.
+ *
+ * When enabled, ad snippets run inside a sandboxed iframe so third-party ad
+ * scripts cannot read the site's DOM, cookies or Supabase session. Rendering
+ * happens on page view only — nothing simulates views or clicks.
  */
 export function AdSlot({ advertisements, placement }: AdSlotProps) {
+  if (process.env.NEXT_PUBLIC_ADS_ENABLED !== "true") return null;
   const ads = advertisements.filter(
     (item) => item.placement === placement && (item.ad_code ?? "").trim().length > 0
   );
