@@ -7,11 +7,11 @@ import { TmdbHero } from "@/components/tmdb-hero";
 import { getTmdbHomeData, type TmdbTitle } from "@/lib/tmdb";
 
 export const metadata: Metadata = {
-  title: "VIPVideoZoneBD — Watch Movies & Series Online",
+  title: "VIPVideoZoneBD — Discover Movies & Series",
   description:
     "Discover trending, popular, Bangla and Hindi movies and series with posters, ratings, trailers and where to watch in Bangladesh.",
   openGraph: {
-    title: "VIPVideoZoneBD — Watch Movies & Series Online",
+    title: "VIPVideoZoneBD — Discover Movies & Series",
     description:
       "Trending, popular, Bangla and Hindi titles with ratings, trailers and where-to-watch info.",
     type: "website",

@@ -22,8 +22,8 @@ on conflict (slug) do nothing;
 -- Default public site settings ----------------------------------------------
 insert into public.site_settings (setting_key, setting_value) values
   ('site_name',        'VIPVideoZoneBD'),
-  ('site_tagline',     'Watch movies and series online'),
-  ('site_description', 'VIPVideoZoneBD — movies and series streaming site.'),
+  ('site_tagline',     'Discover movies and series'),
+  ('site_description', 'VIPVideoZoneBD — discover movies and series with posters, ratings, trailers and where to watch in Bangladesh.'),
   ('default_language', 'en'),
   ('ads_enabled',      'true'),
   ('download_ad_enabled',  'false'),

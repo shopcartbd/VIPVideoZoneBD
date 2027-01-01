@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
 import { InfoPage } from "@/components/info-page";
 
-export const metadata: Metadata = { title: "Privacy Policy" };
+export const metadata: Metadata = {
+  title: "Privacy Policy",
+  description: "How VIPVideoZoneBD handles visitor information.",
+};
 
 export default function PrivacyPage() {
   return (
     <InfoPage title="Privacy Policy" eyebrow="Your data">
       <p>
         VIPVideoZoneBD is designed to be browsable without creating an account. We do not
-        require visitors to sign in to watch movies or series.
+        require visitors to sign in to browse titles or watch trailers.
       </p>
       <h2 className="font-display text-lg font-bold text-white">Information we collect</h2>
       <p>
@@ -18,8 +21,8 @@ export default function PrivacyPage() {
       </p>
       <h2 className="font-display text-lg font-bold text-white">External providers</h2>
       <p>
-        Videos, posters and advertisements are delivered by third-party external hosts and
-        embed providers. When you play a video or load an ad, your browser connects
+        Posters, title data and trailers are delivered by third-party providers such as
+        TMDB and YouTube. When a trailer plays or an image loads, your browser connects
         directly to that provider, which may apply its own privacy practices and cookies.
       </p>
       <h2 className="font-display text-lg font-bold text-white">Cookies</h2>

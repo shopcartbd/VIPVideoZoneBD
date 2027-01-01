@@ -1,28 +1,30 @@
 import type { Metadata } from "next";
 import { InfoPage } from "@/components/info-page";
 
-export const metadata: Metadata = { title: "About Us" };
+export const metadata: Metadata = {
+  title: "About Us",
+  description:
+    "VIPVideoZoneBD helps viewers in Bangladesh discover Bangla, Hindi and international movies and series with posters, ratings, trailers and where to watch legally.",
+};
 
 export default function AboutPage() {
   return (
     <InfoPage title="About VIPVideoZoneBD" eyebrow="Who we are">
       <p>
-        VIPVideoZoneBD is a Bangladeshi entertainment destination built to make movies and
-        series easy to discover, stream and download. We bring together Bangla, Hindi and
-        international titles across action, thriller, drama, comedy, romance and sci-fi.
+        VIPVideoZoneBD is a movie and series discovery site for viewers in Bangladesh.
+        Browse trending, popular, Bangla and Hindi titles with posters, ratings, cast
+        information and trailers — then see where each title can be watched legally.
       </p>
-      <h2 className="font-display text-lg font-bold text-white">How streaming works</h2>
+      <h2 className="font-display text-lg font-bold text-white">What you will find here</h2>
       <p>
-        We do not upload or store video files on our own servers. Every video and download
-        link is hosted on an authorized external hosting service and added by our
-        administrators. Our player supports direct MP4/WebM files, HLS (M3U8) streams and
-        approved embed providers such as YouTube, Vimeo and Dailymotion.
+        Title data, posters and ratings come from TMDB, and streaming availability for
+        Bangladesh comes from JustWatch. Trailers play through YouTube. We do not host
+        video files, and this site does not provide movie streams or downloads.
       </p>
       <h2 className="font-display text-lg font-bold text-white">Our goal</h2>
       <p>
-        A fast, mobile-first viewing experience with clear information about quality, file
-        size, language and release year — so you can pick the right title and enjoy it on
-        any device.
+        A fast, mobile-first way to decide what to watch next: clear ratings, honest
+        information, and direct links to the legal services that carry each title.
       </p>
     </InfoPage>
   );

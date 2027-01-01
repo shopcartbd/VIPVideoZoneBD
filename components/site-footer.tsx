@@ -20,6 +20,7 @@ const infoLinks = [
   { label: "Contact", href: "/contact" },
   { label: "Privacy", href: "/privacy" },
   { label: "Terms", href: "/terms" },
+  { label: "DMCA", href: "/dmca" },
 ];
 
 export function SiteFooter() {
@@ -51,12 +52,12 @@ export function SiteFooter() {
               </span>
             </Link>
             <p className="mt-3 max-w-xs text-[13px] leading-relaxed text-neutral-500">
-              Movies and series for Bangladesh — HD streaming and direct downloads from
-              authorized external hosts.
+              Discover movies and series for Bangladesh — posters, ratings, trailers
+              and where to watch legally.
             </p>
             <p className="mt-3 inline-flex items-center gap-1.5 text-[11px] text-neutral-500">
               <ShieldCheck className="h-3.5 w-3.5 text-neutral-600" />
-              External-hosted media only
+              Posters, ratings & trailers via TMDB
             </p>
             <p className="mt-4 max-w-xs text-[11px] leading-relaxed text-neutral-600">
               Title data, posters and ratings from{" "}
@@ -119,7 +120,7 @@ export function SiteFooter() {
 
         <div className="mt-8 flex flex-col items-start justify-between gap-2 border-t border-line pt-5 text-[11px] text-neutral-600 sm:flex-row sm:items-center">
           <p>&copy; {new Date().getFullYear()} VIPVideoZoneBD. All rights reserved.</p>
-          <p>Videos are hosted and streamed from authorized external providers.</p>
+          <p>Title data and artwork via TMDB and JustWatch.</p>
         </div>
       </div>
     </footer>

@@ -1,7 +1,5 @@
 "use client";
 
-import Link from "next/link";
-import { ArrowRight, Download } from "lucide-react";
 import { AdSlot } from "@/components/ad-slot";
 import { CategoryFilter } from "@/components/category-filter";
 import { FeaturedSlider } from "@/components/featured-slider";
@@ -62,7 +60,7 @@ export function HomeCatalog({ tmdbAvailable }: { tmdbAvailable: boolean }) {
 
       {!tmdbAvailable && <FeaturedSlider movies={featured} />}
 
-      <MediaRow id="new-releases" eyebrow="Just added" title="New releases" seeAllHref="#categories">
+      <MediaRow id="new-releases" eyebrow="From our catalog" title="Recently added" seeAllHref="#categories">
         {newReleases.map((movie, index) => (
           <MediaCard
             key={movie.id}
@@ -97,7 +95,7 @@ export function HomeCatalog({ tmdbAvailable }: { tmdbAvailable: boolean }) {
       </section>
 
       {data.popularSeries.length > 0 && (
-        <MediaRow id="popular-series" eyebrow="Binge-worthy" title="Series" seeAllHref="#popular-series">
+        <MediaRow id="popular-series" eyebrow="From our catalog" title="Series" seeAllHref="#series">
           {data.popularSeries.map((series, index) => (
             <MediaCard
               key={series.id}
@@ -114,24 +112,6 @@ export function HomeCatalog({ tmdbAvailable }: { tmdbAvailable: boolean }) {
           ))}
         </MediaRow>
       )}
-
-      <section className="defer-paint overflow-hidden rounded-card border border-line bg-gradient-to-br from-white/[0.05] to-transparent px-5 py-7 sm:px-8 sm:py-8">
-        <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <p className="eyebrow mb-1.5">Offline viewing</p>
-            <h2 className="text-lg font-semibold tracking-[-0.01em] text-white sm:text-xl">
-              Download once, watch anywhere
-            </h2>
-            <p className="mt-1.5 max-w-md text-[13px] leading-relaxed text-neutral-400">
-              Direct links from authorized external hosts. No account, no player install.
-            </p>
-          </div>
-          <Link href={newReleases[0] ? `/download/movie/${newReleases[0].slug}/` : "#categories"} className="btn-ghost shrink-0">
-            <Download className="h-3.5 w-3.5" /> How downloads work
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
-      </section>
 
       <AdSlot advertisements={ads} placement="footer" />
     </div>
