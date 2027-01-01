@@ -41,7 +41,7 @@ Movies & series streaming site built with **Next.js (App Router) + TypeScript + 
 - Series CRUD with dynamic season & episode editor (thumbnails, durations,
   external video/download URLs, per-episode status)
 - Category management (add, inline edit, delete)
-- Advertisement management: Adsterra/custom ad codes, 7 placement slots,
+- Advertisement management: Adsterra/custom ad codes, 8 placement slots,
   enable/disable, inline edit, reorder
 - Download settings: enable/disable download interstitial ad + countdown duration
 
@@ -176,17 +176,28 @@ and they must be present **before** the build (they are baked into the export).
 
 ## Ad placement slots
 
-`home_top`, `home_mid`, `movie_page`, `series_page`, `player_page`,
-`download_interstitial`, `footer`. Every active ad for a placement is rendered
-inside its own sandboxed iframe, so Adsterra scripts cannot touch the page or
-the Supabase session. Ads are only displayed — nothing auto-clicks them.
+`home_top`, `home_mid`, `title_page`, `movie_page`, `series_page`,
+`player_page`, `download_interstitial`, `footer`. Every active ad for a placement
+is rendered inside its own sandboxed iframe, so an ad script cannot reach the
+page's DOM or the Supabase session. Ads are only displayed — nothing auto-clicks
+them and no impression is simulated.
+
+**Sizing is automatic.** `AdSlot` reads `width`/`height` out of the snippet's
+`atOptions` (e.g. a 160×300 banner stays 160×300 and is centred), and falls back
+to a per-`ad_type` box for plain `<script src>` formats such as a social bar.
+Frames are `loading="lazy"`, so ads never slow down the first paint.
+
+**On/off switch:** `NEXT_PUBLIC_ADS_ENABLED` (`.env.production` / Vercel env).
+It is a build-time flag, so toggling it needs a redeploy. The codes themselves
+live in the `advertisements` table — add or edit them in Admin → Advertisements.
 
 | Slot | Where it appears |
 |---|---|
 | `home_top` | Above the homepage content |
-| `home_mid` | Between homepage sections |
-| `movie_page` | Movie detail page |
-| `series_page` | Series detail page |
+| `home_mid` | Between homepage sections (social bar) |
+| `title_page` | TMDB title page — every movie/series poster click lands here |
+| `movie_page` | Catalog movie detail page |
+| `series_page` | Catalog series detail page |
 | `player_page` | Directly above the video player |
 | `download_interstitial` | Dedicated download page |
 | `footer` | Footer of every page |

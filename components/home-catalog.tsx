@@ -49,7 +49,6 @@ export function HomeCatalog({ tmdbAvailable }: { tmdbAvailable: boolean }) {
             actionHref="/search/"
           />
         )}
-        <AdSlot advertisements={ads} placement="footer" />
       </>
     );
   }
@@ -76,8 +75,6 @@ export function HomeCatalog({ tmdbAvailable }: { tmdbAvailable: boolean }) {
           />
         ))}
       </MediaRow>
-
-      <AdSlot advertisements={ads} placement="home_mid" />
 
       <section className="defer-paint scroll-mt-20">
         <div className="section-heading">
@@ -113,7 +110,6 @@ export function HomeCatalog({ tmdbAvailable }: { tmdbAvailable: boolean }) {
         </MediaRow>
       )}
 
-      <AdSlot advertisements={ads} placement="footer" />
     </div>
   );
 }

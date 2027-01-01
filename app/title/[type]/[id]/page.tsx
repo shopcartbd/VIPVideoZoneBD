@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Clapperboard, Star, Tv } from "lucide-react";
 import { MediaRow } from "@/components/media-row";
 import { TmdbCard } from "@/components/tmdb-card";
-import { AdPlaceholder } from "@/components/ad-placeholder";
+import { AdSlot } from "@/components/ad-slot";
 import { RecordRecentView, ShareButton, WatchlistButton } from "@/components/watchlist";
 import {
   getTmdbDetails,
@@ -304,7 +304,7 @@ export default async function TmdbTitlePage({ params }: TitlePageProps) {
           </section>
         )}
 
-        <AdPlaceholder placement="title_below_content" />
+        <AdSlot placement="title_page" />
 
         {details.cast.length > 0 && (
           <section>

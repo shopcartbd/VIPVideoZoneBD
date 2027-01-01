@@ -3,7 +3,8 @@
 export const AD_PLACEMENTS = [
   { value: "home_top", label: "Homepage Top" },
   { value: "home_mid", label: "Between Content (Homepage)" },
-  { value: "movie_page", label: "Movie Page" },
+  { value: "title_page", label: "Title Page (TMDB movie/series)" },
+  { value: "movie_page", label: "Movie Page (catalog)" },
   { value: "series_page", label: "Series Page" },
   { value: "player_page", label: "Player Page" },
   { value: "download_interstitial", label: "Download Interstitial" },
