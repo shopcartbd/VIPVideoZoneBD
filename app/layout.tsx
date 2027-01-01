@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { MobileTabBar } from "@/components/mobile-tab-bar";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { BackToTop } from "@/components/back-to-top";
 import "./globals.css";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://vip-video-zone-bd.vercel.app";
@@ -26,12 +27,19 @@ export const metadata: Metadata = {
   keywords: ["VIPVideoZoneBD", "movies", "series", "Bangla movies", "Hindi movies", "trailers", "where to watch"],
   applicationName: "VIPVideoZoneBD",
   manifest: "/manifest.webmanifest",
+  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     siteName: "VIPVideoZoneBD",
     title: "VIPVideoZoneBD — Discover Movies & Series",
     description: "Posters, ratings, trailers and where to watch — Bangla, Hindi and international titles.",
     url: siteUrl,
+    locale: "en_BD",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "VIPVideoZoneBD — Discover Movies & Series",
+    description: "Posters, ratings, trailers and where to watch — Bangla, Hindi and international titles.",
   },
   robots: { index: true, follow: true },
 };
@@ -73,6 +81,7 @@ export default function RootLayout({
         </main>
         <SiteFooter />
         <MobileTabBar />
+        <BackToTop />
       </body>
     </html>
   );

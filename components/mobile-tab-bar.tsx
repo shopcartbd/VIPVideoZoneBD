@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Film, Home, Search, Tv } from "lucide-react";
+import { Bookmark, Film, Home, Search, Tv } from "lucide-react";
 
 const items = [
   { label: "Home", href: "/", icon: Home, match: (p: string) => p === "/" },
   { label: "Movies", href: "/browse/movies/", icon: Film, match: (p: string) => p.startsWith("/browse/movies") || p.startsWith("/movie/") },
   { label: "Series", href: "/browse/series/", icon: Tv, match: (p: string) => p.startsWith("/browse/series") || p.startsWith("/series/") },
   { label: "Search", href: "/search", icon: Search, match: (p: string) => p.startsWith("/search") },
+  { label: "Watchlist", href: "/watchlist/", icon: Bookmark, match: (p: string) => p.startsWith("/watchlist") },
 ];
 
 /**

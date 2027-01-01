@@ -44,11 +44,11 @@ export function AdminShell({
       <header className="sticky top-0 z-40 border-b border-white/10 bg-ink-900/95 backdrop-blur-xl">
         <div className="container-page flex h-16 items-center gap-4">
           <Link href="/admin" className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-crimson-600 to-gold-500 shadow-glow">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-crimson-500 shadow-glow">
               <Crown className="h-5 w-5 text-white" />
             </span>
             <span className="font-display text-base font-semibold text-white">
-              VIP<span className="text-gradient-gold">Admin</span>
+              VIPVideoZone<span className="text-crimson-400">BD</span> <span className="text-neutral-500">Admin</span>
             </span>
           </Link>
 
@@ -91,7 +91,7 @@ export function AdminShell({
             menuOpen ? "block" : "hidden"
           } w-full shrink-0 lg:block lg:w-60`}
         >
-          <nav className="space-y-1 rounded-card border border-white/10 bg-ink-900 p-3" aria-label="Admin navigation">
+          <nav className="space-y-1 rounded-card border border-line bg-ink-900 p-3 lg:sticky lg:top-24" aria-label="Admin navigation">
             {navItems.map(({ href, label, icon: Icon, exact }) => {
               const current = pathname.replace(/\/+$/, "");
               const base = href.replace(/\/+$/, "");
@@ -105,7 +105,7 @@ export function AdminShell({
                   onClick={() => setMenuOpen(false)}
                   className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all ${
                     active
-                      ? "bg-gradient-to-r from-crimson-600/80 to-crimson-500/40 text-white shadow-glow"
+                      ? "bg-white/[0.08] text-white shadow-[inset_2px_0_0_#E11D38]"
                       : "text-neutral-400 hover:bg-white/5 hover:text-white"
                   }`}
                 >

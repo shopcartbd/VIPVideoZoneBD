@@ -1,5 +1,7 @@
 import { Play, Star } from "lucide-react";
 import { PosterImage } from "./poster-image";
+import { WatchlistButton } from "./watchlist";
+import type { SavedTitle } from "@/lib/watchlist";
 
 interface MediaCardProps {
   href: string;
@@ -15,6 +17,8 @@ interface MediaCardProps {
   featured?: boolean;
   /** TMDB-style average rating (0–10), shown as a star badge. */
   rating?: number | null;
+  /** When set, a bookmark toggle is overlaid on the poster. */
+  watchItem?: Omit<SavedTitle, "savedAt">;
 }
 
 /**
@@ -37,6 +41,7 @@ export function MediaCard({
   type = "movie",
   featured = false,
   rating,
+  watchItem,
 }: MediaCardProps) {
   const meta = [
     year ? String(year) : null,
@@ -46,9 +51,10 @@ export function MediaCard({
   ].filter(Boolean) as string[];
 
   return (
+    <div className="group relative">
     <a
       href={href}
-      className="group block rounded-card outline-none focus-visible:ring-2 focus-visible:ring-crimson-500"
+      className="block rounded-card outline-none focus-visible:ring-2 focus-visible:ring-crimson-500"
     >
       <div className="relative aspect-[2/3] overflow-hidden rounded-card border border-line bg-ink-850 transition-[transform,border-color,box-shadow] duration-200 ease-soft group-hover:-translate-y-0.5 group-hover:border-line-strong group-hover:shadow-lift">
         <PosterImage
@@ -111,5 +117,7 @@ export function MediaCard({
         )}
       </div>
     </a>
+    {watchItem && <WatchlistButton item={watchItem} />}
+    </div>
   );
 }

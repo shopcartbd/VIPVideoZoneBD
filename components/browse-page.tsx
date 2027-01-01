@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { TmdbCard } from "@/components/tmdb-card";
+import { AdPlaceholder } from "@/components/ad-placeholder";
 import {
   browseTmdb,
   TMDB_GENRE_FILTERS,
@@ -149,11 +150,17 @@ export async function BrowsePage({
         </div>
       ) : (
         <>
-          <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+          <p className="mt-6 text-[12px] tabular-nums text-neutral-500">
+            Showing {result.titles.length} titles · Page {page}
+            {result.totalPages > 1 ? ` of ${result.totalPages}` : ""}
+          </p>
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
             {result.titles.map((title, index) => (
               <TmdbCard key={`${title.mediaType}-${title.id}`} title={title} seed={index} />
             ))}
           </div>
+
+          <AdPlaceholder placement="browse_below_grid" className="mt-10" />
 
           <nav
             aria-label="Browse pages"

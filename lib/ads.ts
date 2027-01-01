@@ -15,6 +15,9 @@ const CACHE_TTL_MS = 60_000;
 let cache: { at: number; promise: Promise<Advertisement[]> } | null = null;
 
 export async function getActiveAdvertisements(): Promise<Advertisement[]> {
+  // Ads are off until NEXT_PUBLIC_ADS_ENABLED=true (Adsterra comes later);
+  // skip the query entirely so pages make zero ad-related requests.
+  if (process.env.NEXT_PUBLIC_ADS_ENABLED !== "true") return [];
   const now = Date.now();
   if (cache && now - cache.at < CACHE_TTL_MS) return cache.promise;
   const promise = queryActiveAdvertisements();
