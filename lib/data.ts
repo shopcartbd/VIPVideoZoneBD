@@ -295,3 +295,29 @@ export async function getPublishedEpisodeById(
   }
   return null;
 }
+
+/**
+ * Romance section: ONLY titles Omar added himself in the admin panel and
+ * tagged with the Romance genre (or a Romance category). Nothing here comes
+ * from TMDB. Sample-title filtering applies via the published queries above.
+ */
+function isRomance(genre: string | null, categoryName?: string | null): boolean {
+  const tokens = `${genre ?? ""},${categoryName ?? ""}`
+    .split(",")
+    .map((t) => t.trim().toLowerCase());
+  return tokens.includes("romance") || tokens.includes("romantic");
+}
+
+export async function getRomanceTitles(): Promise<{
+  movies: MovieWithCategory[];
+  series: SeriesWithSeasons[];
+}> {
+  const [movies, series] = await Promise.all([
+    getPublishedMovies(),
+    getPublishedSeries(),
+  ]);
+  return {
+    movies: movies.filter((m) => isRomance(m.genre, m.category?.name)),
+    series: series.filter((s) => isRomance(s.genre)),
+  };
+}

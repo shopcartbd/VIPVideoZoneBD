@@ -13,6 +13,7 @@ const exploreLinks = [
   { label: "Series", href: "/browse/series/" },
   { label: "Bangla", href: "/browse/bangla/" },
   { label: "Hindi", href: "/browse/hindi/" },
+  { label: "Romance", href: "/romance/" },
   { label: "Search", href: "/search" },
   { label: "My watchlist", href: "/watchlist/" },
 ];

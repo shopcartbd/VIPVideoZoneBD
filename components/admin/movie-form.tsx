@@ -61,8 +61,11 @@ export function MovieForm({
           <Field label="Language" hint="e.g. Bangla, Hindi, English">
             <input name="language" defaultValue={movie?.language ?? ""} placeholder="Bangla" className={fieldClass} />
           </Field>
-          <Field label="Genre" hint="Comma-separated, e.g. Action, Thriller">
-            <input name="genre" defaultValue={movie?.genre ?? ""} placeholder="Action, Thriller" className={fieldClass} />
+          <Field label="Genre" hint="Comma-separated. Add Romance to show this title on the Romance page.">
+            <input name="genre" list="genre-suggestions" defaultValue={movie?.genre ?? ""} placeholder="Romance, Drama" className={fieldClass} />
+            <datalist id="genre-suggestions">
+              {["Romance", "Drama", "Action", "Thriller", "Comedy", "Horror", "Crime"].map((g) => <option key={g} value={g} />)}
+            </datalist>
           </Field>
           <Field label="Release Year *">
             <input name="release_year" type="number" min={1900} max={2100} required defaultValue={movie?.release_year ?? new Date().getFullYear()} className={fieldClass} />
