@@ -12,6 +12,7 @@ const navLinks = [
   { label: "Bangla", href: "/browse/bangla/" },
   { label: "Hindi", href: "/browse/hindi/" },
   { label: "Top Rated", href: "/browse/top-rated/" },
+  { label: "Romance", href: "/romance/" },
 ];
 
 interface Suggestion {
