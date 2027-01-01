@@ -8,6 +8,7 @@ import {
   Film,
   HardDrive,
   Languages,
+  ExternalLink,
   ShieldCheck,
   Sparkles,
   Tag,
@@ -139,6 +140,16 @@ export function MovieDetailView({ movie, related, ads }: MovieDetailViewProps) {
 
               {/* Actions */}
               <div className="mt-7 flex flex-wrap items-center gap-3">
+                {isSafeHttpUrl(movie.official_watch_url) && (
+                  <a
+                    href={movie.official_watch_url as string}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-primary"
+                  >
+                    <ExternalLink className="h-4 w-4" /> Watch officially
+                  </a>
+                )}
                 <WatchNowButton />
                 {downloadable ? (
                   <a href={`/download/movie/${movie.slug}/`} className="btn-gold">

@@ -100,6 +100,24 @@ async function requireAdminClient() {
   return supabase;
 }
 
+/**
+ * Columns added by supabase/migrations/20260102000000_tmdb_import.sql.
+ * Until Omar runs that migration in Supabase, writes including them fail with
+ * a missing-column error; we retry once without them so the admin keeps
+ * working (the official link / tmdb id simply are not stored yet).
+ */
+const TMDB_IMPORT_COLUMNS = ["tmdb_id", "tmdb_rating", "official_watch_url"] as const;
+
+function isMissingImportColumnError(message: string): boolean {
+  return TMDB_IMPORT_COLUMNS.some((column) => message.includes(column));
+}
+
+function withoutImportColumns<T extends object>(input: T): T {
+  const copy = { ...(input as Record<string, unknown>) };
+  for (const column of TMDB_IMPORT_COLUMNS) delete copy[column];
+  return copy as T;
+}
+
 /* -------------------------------------------------------------------------- */
 /* Movies                                                                      */
 /* -------------------------------------------------------------------------- */
@@ -118,6 +136,7 @@ interface MovieInput {
   file_size: string | null;
   external_video_url: string | null;
   external_download_url: string | null;
+  official_watch_url: string | null;
   status: ContentStatus;
   featured: boolean;
 }
@@ -143,6 +162,7 @@ function movieInputFromForm(form: FormData): MovieInput {
     file_size: asOptionalString(form, "file_size"),
     external_video_url: checkUrl(asOptionalString(form, "external_video_url"), "External video URL"),
     external_download_url: checkUrl(asOptionalString(form, "external_download_url"), "External download URL"),
+    official_watch_url: checkUrl(asOptionalString(form, "official_watch_url"), "Official watch URL"),
     status: getStatus(form),
     featured: getCheckbox(form, "featured"),
   };
@@ -157,10 +177,14 @@ export async function saveMovieAction(
     const id = asString(form, "id");
     const input = movieInputFromForm(form);
 
-    const query = id
-      ? supabase.from("movies").update(input).eq("id", id)
-      : supabase.from("movies").insert(input);
-    const { error } = await query;
+    const run = (data: MovieInput) =>
+      id
+        ? supabase.from("movies").update(data).eq("id", id)
+        : supabase.from("movies").insert(data);
+    let { error } = await run(input);
+    if (error && isMissingImportColumnError(error.message)) {
+      ({ error } = await run(withoutImportColumns(input)));
+    }
     if (error) throw new Error(error.message);
 
     revalidateAll();
@@ -225,17 +249,31 @@ export async function saveSeriesAction(
       language: asOptionalString(form, "language"),
       genre: asOptionalString(form, "genre"),
       release_year: rawYear,
+      official_watch_url: checkUrl(asOptionalString(form, "official_watch_url"), "Official watch URL"),
       status: getStatus(form),
     };
 
     let seriesId = id;
     if (seriesId) {
-      const { error } = await supabase.from("series").update(seriesData).eq("id", seriesId);
+      let { error } = await supabase.from("series").update(seriesData).eq("id", seriesId);
+      if (error && isMissingImportColumnError(error.message)) {
+        ({ error } = await supabase
+          .from("series")
+          .update(withoutImportColumns(seriesData))
+          .eq("id", seriesId));
+      }
       if (error) throw new Error(error.message);
     } else {
-      const { data, error } = await supabase.from("series").insert(seriesData).select("id").single();
-      if (error) throw new Error(error.message);
-      seriesId = data.id;
+      let result = await supabase.from("series").insert(seriesData).select("id").single();
+      if (result.error && isMissingImportColumnError(result.error.message)) {
+        result = await supabase
+          .from("series")
+          .insert(withoutImportColumns(seriesData))
+          .select("id")
+          .single();
+      }
+      if (result.error) throw new Error(result.error.message);
+      seriesId = result.data.id;
     }
 
     // Seasons + episodes sent as a JSON payload from the dynamic form builder.
@@ -349,6 +387,114 @@ export async function deleteEpisodeAction(form: FormData): Promise<void> {
   await supabase.from("episodes").delete().eq("id", id);
   revalidateAll();
   goTo(seriesSlug ? `/admin/series/edit?slug=${seriesSlug}&deleted=1` : "/admin/series?deleted=1");
+}
+
+/* -------------------------------------------------------------------------- */
+/* TMDB import (admin)                                                         */
+/* -------------------------------------------------------------------------- */
+
+export interface TmdbImportPayload {
+  tmdbId: number;
+  mediaType: "movie" | "tv";
+  title: string;
+  overview: string;
+  posterUrl: string | null;
+  backdropUrl: string | null;
+  year: number | null;
+  rating: number | null;
+  genres: string[];
+  language: string | null;
+}
+
+export interface TmdbImportResult {
+  error?: string;
+  /** Catalog row id + slug when imported (or already present). */
+  id?: string;
+  slug?: string;
+  alreadyImported?: boolean;
+  /** True when the tmdb_id column does not exist yet (migration not run). */
+  migrationPending?: boolean;
+}
+
+/**
+ * One-click import of a TMDB title into the catalog as a DRAFT.
+ * Only metadata is copied (title, poster, overview, year, rating, genres);
+ * no video/download links are created. Omar then edits the draft, adds an
+ * official/legal watch link if he has one, and publishes when ready.
+ */
+export async function importTmdbTitleAction(
+  payload: TmdbImportPayload
+): Promise<TmdbImportResult> {
+  try {
+    const supabase = await requireAdminClient();
+    const table = payload.mediaType === "tv" ? "series" : "movies";
+    const baseSlug =
+      slugify(payload.title) || `${payload.mediaType}-${payload.tmdbId}`;
+    const slug = `${baseSlug}-${payload.year ?? payload.tmdbId}`;
+
+    // Already imported? Prefer tmdb_id; fall back to the deterministic slug
+    // when the migration has not been run yet.
+    let migrationPending = false;
+    const byTmdb = await supabase
+      .from(table)
+      .select("id, slug")
+      .eq("tmdb_id", payload.tmdbId)
+      .maybeSingle();
+    if (byTmdb.error && isMissingImportColumnError(byTmdb.error.message)) {
+      migrationPending = true;
+    } else if (byTmdb.data) {
+      return { id: byTmdb.data.id, slug: byTmdb.data.slug, alreadyImported: true };
+    }
+    if (migrationPending) {
+      const bySlug = await supabase
+        .from(table)
+        .select("id, slug")
+        .eq("slug", slug)
+        .maybeSingle();
+      if (bySlug.data) {
+        return {
+          id: bySlug.data.id,
+          slug: bySlug.data.slug,
+          alreadyImported: true,
+          migrationPending,
+        };
+      }
+    }
+
+    const common = {
+      title: payload.title,
+      slug,
+      description: payload.overview || null,
+      poster_url: payload.posterUrl,
+      language: payload.language,
+      genre: payload.genres.length ? payload.genres.join(", ") : null,
+      release_year: payload.year,
+      status: "draft" as ContentStatus,
+    };
+    const full =
+      table === "movies"
+        ? {
+            ...common,
+            backdrop_url: payload.backdropUrl,
+            tmdb_id: payload.tmdbId,
+            tmdb_rating: payload.rating,
+          }
+        : { ...common, tmdb_id: payload.tmdbId, tmdb_rating: payload.rating };
+
+    let result = await supabase.from(table).insert(full).select("id, slug").single();
+    if (result.error && isMissingImportColumnError(result.error.message)) {
+      migrationPending = true;
+      const stripped = withoutImportColumns(full);
+      result = await supabase.from(table).insert(stripped).select("id, slug").single();
+    }
+    if (result.error) throw new Error(result.error.message);
+
+    return { id: result.data.id, slug: result.data.slug, migrationPending };
+  } catch (error) {
+    return {
+      error: error instanceof Error ? error.message : "Could not import this title.",
+    };
+  }
 }
 
 /* -------------------------------------------------------------------------- */

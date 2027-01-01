@@ -6,8 +6,8 @@ import { Film, Home, Search, Tv } from "lucide-react";
 
 const items = [
   { label: "Home", href: "/", icon: Home, match: (p: string) => p === "/" },
-  { label: "Movies", href: "/#latest-movies", icon: Film, match: (p: string) => p.startsWith("/movie") },
-  { label: "Series", href: "/#popular-series", icon: Tv, match: (p: string) => p.startsWith("/series") },
+  { label: "Movies", href: "/browse/movies/", icon: Film, match: (p: string) => p.startsWith("/browse/movies") || p.startsWith("/movie/") },
+  { label: "Series", href: "/browse/series/", icon: Tv, match: (p: string) => p.startsWith("/browse/series") || p.startsWith("/series/") },
   { label: "Search", href: "/search", icon: Search, match: (p: string) => p.startsWith("/search") },
 ];
 

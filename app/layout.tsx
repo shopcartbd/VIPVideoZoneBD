@@ -18,19 +18,19 @@ const supabaseOrigin = (() => {
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "VIPVideoZoneBD — Watch Movies & Series Online",
+    default: "VIPVideoZoneBD — Discover Movies & Series",
     template: "%s | VIPVideoZoneBD",
   },
   description:
-    "Stream and download movies and series on VIPVideoZoneBD — Bangla, Hindi and English titles in HD, served from authorized external hosts.",
-  keywords: ["VIPVideoZoneBD", "movies", "series", "Bangla movies", "HD streaming", "download"],
+    "Discover trending, popular, Bangla and Hindi movies and series on VIPVideoZoneBD — posters, ratings, trailers and where to watch legally in Bangladesh.",
+  keywords: ["VIPVideoZoneBD", "movies", "series", "Bangla movies", "Hindi movies", "trailers", "where to watch"],
   applicationName: "VIPVideoZoneBD",
   manifest: "/manifest.webmanifest",
   openGraph: {
     type: "website",
     siteName: "VIPVideoZoneBD",
-    title: "VIPVideoZoneBD — Watch Movies & Series Online",
-    description: "HD movies and series, streaming and direct downloads.",
+    title: "VIPVideoZoneBD — Discover Movies & Series",
+    description: "Posters, ratings, trailers and where to watch — Bangla, Hindi and international titles.",
     url: siteUrl,
   },
   robots: { index: true, follow: true },

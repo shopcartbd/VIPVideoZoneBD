@@ -7,11 +7,11 @@ import { TmdbHero } from "@/components/tmdb-hero";
 import { getTmdbHomeData, type TmdbTitle } from "@/lib/tmdb";
 
 export const metadata: Metadata = {
-  title: "VIPVideoZoneBD — Watch Movies & Series Online",
+  title: "VIPVideoZoneBD — Discover Movies & Series",
   description:
     "Discover trending, popular, Bangla and Hindi movies and series with posters, ratings, trailers and where to watch in Bangladesh.",
   openGraph: {
-    title: "VIPVideoZoneBD — Watch Movies & Series Online",
+    title: "VIPVideoZoneBD — Discover Movies & Series",
     description:
       "Trending, popular, Bangla and Hindi titles with ratings, trailers and where-to-watch info.",
     type: "website",
@@ -22,17 +22,17 @@ export const metadata: Metadata = {
 export const revalidate = 3600;
 
 const quickChips = [
-  { label: "Trending", href: "#trending" },
-  { label: "Popular Movies", href: "#popular-movies" },
-  { label: "Bangla", href: "#bangla" },
-  { label: "Hindi", href: "#hindi" },
-  { label: "Top Rated", href: "#top-rated" },
-  { label: "Series", href: "#series" },
-  { label: "Action", href: "/search/?q=Action" },
-  { label: "Drama", href: "/search/?q=Drama" },
-  { label: "Comedy", href: "/search/?q=Comedy" },
-  { label: "Thriller", href: "/search/?q=Thriller" },
-  { label: "Romance", href: "/search/?q=Romance" },
+  { label: "Trending", href: "/browse/trending/" },
+  { label: "Popular Movies", href: "/browse/movies/" },
+  { label: "Bangla", href: "/browse/bangla/" },
+  { label: "Hindi", href: "/browse/hindi/" },
+  { label: "Top Rated", href: "/browse/top-rated/" },
+  { label: "Series", href: "/browse/series/" },
+  { label: "Action", href: "/browse/movies/?genre=28" },
+  { label: "Drama", href: "/browse/movies/?genre=18" },
+  { label: "Comedy", href: "/browse/movies/?genre=35" },
+  { label: "Thriller", href: "/browse/movies/?genre=53" },
+  { label: "Romance", href: "/browse/movies/?genre=10749" },
 ];
 
 function TmdbRow({
@@ -40,15 +40,17 @@ function TmdbRow({
   eyebrow,
   title,
   titles,
+  seeAllHref,
 }: {
   id: string;
   eyebrow: string;
   title: string;
   titles: TmdbTitle[];
+  seeAllHref: string;
 }) {
   if (!titles.length) return null;
   return (
-    <MediaRow id={id} eyebrow={eyebrow} title={title}>
+    <MediaRow id={id} eyebrow={eyebrow} title={title} seeAllHref={seeAllHref}>
       {titles.map((item, index) => (
         <TmdbCard key={`${item.mediaType}-${item.id}`} title={item} seed={index} />
       ))}
@@ -79,12 +81,12 @@ export default async function HomePage() {
             </div>
           </nav>
 
-          <TmdbRow id="trending" eyebrow="This week" title="Trending now" titles={tmdb.trending} />
-          <TmdbRow id="popular-movies" eyebrow="Most watched" title="Popular movies" titles={tmdb.popularMovies} />
-          <TmdbRow id="bangla" eyebrow="বাংলা সিনেমা" title="Bangla movies" titles={tmdb.banglaMovies} />
-          <TmdbRow id="hindi" eyebrow="Bollywood & more" title="Hindi movies" titles={tmdb.hindiMovies} />
-          <TmdbRow id="top-rated" eyebrow="All-time best" title="Top rated" titles={tmdb.topRatedMovies} />
-          <TmdbRow id="series" eyebrow="Binge-worthy" title="Popular series" titles={tmdb.popularSeries} />
+          <TmdbRow id="trending" eyebrow="This week" title="Trending now" titles={tmdb.trending} seeAllHref="/browse/trending/" />
+          <TmdbRow id="popular-movies" eyebrow="Most watched" title="Popular movies" titles={tmdb.popularMovies} seeAllHref="/browse/movies/" />
+          <TmdbRow id="bangla" eyebrow="বাংলা সিনেমা" title="Bangla movies" titles={tmdb.banglaMovies} seeAllHref="/browse/bangla/" />
+          <TmdbRow id="hindi" eyebrow="Bollywood & more" title="Hindi movies" titles={tmdb.hindiMovies} seeAllHref="/browse/hindi/" />
+          <TmdbRow id="top-rated" eyebrow="All-time best" title="Top rated" titles={tmdb.topRatedMovies} seeAllHref="/browse/top-rated/" />
+          <TmdbRow id="series" eyebrow="Binge-worthy" title="Popular series" titles={tmdb.popularSeries} seeAllHref="/browse/series/" />
         </div>
       ) : null}
 

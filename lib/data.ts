@@ -30,13 +30,20 @@ export function isSupabaseConfigured(): boolean {
 }
 
 /**
- * Static deployment: every public read happens in the browser with the anon
- * key, so RLS decides what a visitor can see.
+ * Every public catalog read happens in the browser with the anon key, so RLS
+ * decides what a visitor can see.
  *
- * The site shows exactly what is in the database. There is no sample/demo
- * catalog any more: an empty database renders an honest empty state instead
- * of fake titles.
+ * The four sample/demo titles that shipped with the design review are
+ * filtered out of every public query below, so they never render even while
+ * their rows still exist in the database. Delete the rows themselves from
+ * Admin -> Movies / Series (see supabase/sample_content.sql).
  */
+const SAMPLE_SLUGS = new Set([
+  "shadows-of-dhaka",
+  "monsoon-line",
+  "neon-bazaar",
+  "river-city-chronicles",
+]);
 function getOptionalSupabase() {
   try {
     return getSupabaseClient();
@@ -79,7 +86,10 @@ export async function getPublishedMovies(): Promise<MovieWithCategory[]> {
     getCategories(),
   ]);
   if (error || !movieRows) return [];
-  return attachCategories(movieRows as MovieRow[], categories);
+  return attachCategories(
+    (movieRows as MovieRow[]).filter((row) => !SAMPLE_SLUGS.has(row.slug)),
+    categories
+  );
 }
 
 export async function getPublishedSeries(): Promise<SeriesWithSeasons[]> {
@@ -106,7 +116,9 @@ export async function getPublishedSeries(): Promise<SeriesWithSeasons[]> {
   const seasons = (seasonRows ?? []) as SeasonRow[];
   const episodes = (episodeRows ?? []) as EpisodeRow[];
 
-  return (seriesRows as SeriesRow[]).map((series) => {
+  return (seriesRows as SeriesRow[])
+    .filter((series) => !SAMPLE_SLUGS.has(series.slug))
+    .map((series) => {
     const ownSeasons = seasons
       .filter((s) => s.series_id === series.id)
       .map((season) => ({
@@ -135,8 +147,8 @@ export async function getPublishedSeries(): Promise<SeriesWithSeasons[]> {
       ...series,
       seasons: ownSeasons,
       episodeCount: ownSeasons.reduce((sum, s) => sum + s.episodes.length, 0),
-    };
-  });
+      };
+    });
 }
 
 /** An honest, empty home payload — used on errors instead of fake titles. */
@@ -196,6 +208,7 @@ export async function getHomeData(): Promise<HomeData> {
 }
 
 export async function getMovieBySlug(slug: string): Promise<MovieWithCategory | null> {
+  if (SAMPLE_SLUGS.has(slug)) return null;
   const supabase = getOptionalSupabase();
   if (!supabase) return null;
 

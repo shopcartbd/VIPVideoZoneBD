@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { InfoPage } from "@/components/info-page";
 
-export const metadata: Metadata = { title: "Terms of Service" };
+export const metadata: Metadata = {
+  title: "Terms of Service",
+  description: "Terms for using VIPVideoZoneBD, a movie and series discovery site.",
+};
 
 export default function TermsPage() {
   return (
@@ -10,18 +13,18 @@ export default function TermsPage() {
         By accessing VIPVideoZoneBD, you agree to these terms. If you do not agree, please
         do not use the site.
       </p>
-      <h2 className="font-display text-lg font-bold text-white">Content &amp; licensing</h2>
+      <h2 className="font-display text-lg font-bold text-white">What this site provides</h2>
       <p>
-        All movies, series, posters and download links are provided from authorized
-        external hosting services as entered by our administrators. You may view and
-        download content for personal, non-commercial use only. Redistributing,
-        re-uploading or commercially exploiting any content from this site is prohibited.
+        VIPVideoZoneBD is a discovery and information service: posters, metadata, ratings,
+        trailers and where-to-watch information supplied by TMDB, JustWatch and YouTube.
+        We do not host, stream or offer downloads of movies or series. All titles, artwork
+        and trademarks belong to their respective owners.
       </p>
-      <h2 className="font-display text-lg font-bold text-white">External links</h2>
+      <h2 className="font-display text-lg font-bold text-white">External services</h2>
       <p>
-        Playback and downloads redirect to external hosts. We are not responsible for the
-        availability, speed, terms or content policies of those third-party services.
-        Availability of a title may change without notice.
+        Where-to-watch links and trailers lead to third-party services. We are not
+        responsible for the availability, pricing, terms or content policies of those
+        services, and availability of a title may change without notice.
       </p>
       <h2 className="font-display text-lg font-bold text-white">Acceptable use</h2>
       <p>

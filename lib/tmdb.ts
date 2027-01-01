@@ -420,3 +420,142 @@ export async function getTmdbDetails(
     watchProviders,
   };
 }
+
+/* -------------------------------------------------------------------------- */
+/* Browse collections (paginated) + admin import feeds                        */
+/* -------------------------------------------------------------------------- */
+
+export type TmdbCollection =
+  | "trending"
+  | "movies"
+  | "series"
+  | "bangla"
+  | "hindi"
+  | "top-rated";
+
+export interface TmdbBrowseOptions {
+  page?: number;
+  genreId?: number | null;
+  year?: number | null;
+  sort?: string | null;
+}
+
+export interface TmdbBrowseResult {
+  titles: TmdbTitle[];
+  page: number;
+  totalPages: number;
+  totalResults: number;
+}
+
+/** Genre choices offered in browse filters (movie + TV ids combined). */
+export const TMDB_GENRE_FILTERS: { id: number; name: string }[] = [
+  { id: 28, name: "Action" },
+  { id: 12, name: "Adventure" },
+  { id: 16, name: "Animation" },
+  { id: 35, name: "Comedy" },
+  { id: 80, name: "Crime" },
+  { id: 18, name: "Drama" },
+  { id: 14, name: "Fantasy" },
+  { id: 27, name: "Horror" },
+  { id: 9648, name: "Mystery" },
+  { id: 10749, name: "Romance" },
+  { id: 878, name: "Sci-Fi" },
+  { id: 53, name: "Thriller" },
+];
+
+export const TMDB_SORT_OPTIONS: { value: string; label: string }[] = [
+  { value: "popularity.desc", label: "Most popular" },
+  { value: "vote_average.desc", label: "Highest rated" },
+  { value: "release_date.desc", label: "Newest first" },
+  { value: "release_date.asc", label: "Oldest first" },
+];
+
+async function tmdbPaged(
+  path: string,
+  fallbackType: TmdbMediaType,
+  params: Record<string, string>,
+  page: number
+): Promise<TmdbBrowseResult> {
+  const data = await tmdbFetch<{
+    results?: TmdbListItem[];
+    total_pages?: number;
+    total_results?: number;
+  }>(path, { ...params, page: String(page) });
+  if (!data?.results) return { titles: [], page, totalPages: 0, totalResults: 0 };
+  const titles = data.results
+    .map((item) => normalizeTitle(item, fallbackType))
+    .filter((item): item is TmdbTitle => item !== null && item.posterPath !== null);
+  return {
+    titles,
+    page,
+    totalPages: Math.min(data.total_pages ?? 1, 500),
+    totalResults: data.total_results ?? titles.length,
+  };
+}
+
+/**
+ * Paginated browse for a collection. Genre/year/sort filters switch the
+ * request to TMDB discover (trending has no discover equivalent, so filters
+ * there fall back to discover sorted by popularity).
+ */
+export function browseTmdb(
+  collection: TmdbCollection,
+  options: TmdbBrowseOptions = {}
+): Promise<TmdbBrowseResult> {
+  const page = Math.min(Math.max(options.page ?? 1, 1), 500);
+  const mediaType: TmdbMediaType = collection === "series" ? "tv" : "movie";
+  const hasFilters = Boolean(options.genreId || options.year || options.sort);
+
+  if (!hasFilters) {
+    switch (collection) {
+      case "trending":
+        return tmdbPaged("/trending/all/week", "movie", {}, page);
+      case "movies":
+        return tmdbPaged("/movie/popular", "movie", { region: "BD" }, page);
+      case "series":
+        return tmdbPaged("/tv/popular", "tv", {}, page);
+      case "top-rated":
+        return tmdbPaged("/movie/top_rated", "movie", {}, page);
+      case "bangla":
+      case "hindi":
+        return tmdbPaged(
+          "/discover/movie",
+          "movie",
+          {
+            with_original_language: collection === "bangla" ? "bn" : "hi",
+            sort_by: "popularity.desc",
+            "vote_count.gte": "10",
+            include_adult: "false",
+          },
+          page
+        );
+    }
+  }
+
+  const sort = options.sort ?? "popularity.desc";
+  const params: Record<string, string> = {
+    sort_by:
+      mediaType === "tv" && sort.startsWith("release_date")
+        ? sort.replace("release_date", "first_air_date")
+        : sort,
+    include_adult: "false",
+    "vote_count.gte": sort === "vote_average.desc" ? "100" : "10",
+  };
+  if (collection === "bangla") params.with_original_language = "bn";
+  if (collection === "hindi") params.with_original_language = "hi";
+  if (options.genreId) params.with_genres = String(options.genreId);
+  if (options.year) {
+    params[mediaType === "tv" ? "first_air_date_year" : "primary_release_year"] =
+      String(options.year);
+  }
+  return tmdbPaged(`/discover/${mediaType}`, mediaType, params, page);
+}
+
+/** New releases for the admin import feed (now playing + on the air). */
+export async function getNewReleases(): Promise<TmdbTitle[]> {
+  const [movies, series] = await Promise.all([
+    tmdbList("/movie/now_playing", "movie", { region: "BD" }, 20),
+    tmdbList("/tv/on_the_air", "tv", {}, 20),
+  ]);
+  return [...movies, ...series].sort((a, b) => b.popularity - a.popularity);
+}

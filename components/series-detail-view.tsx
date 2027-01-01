@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, Calendar, Languages, Play, ShieldCheck, Sparkles, Tag, Tv } from "lucide-react";
+import { ArrowLeft, Calendar, ExternalLink, Languages, Play, ShieldCheck, Sparkles, Tag, Tv } from "lucide-react";
 import { AdSlot } from "@/components/ad-slot";
 import { PosterImage } from "@/components/poster-image";
 import { SeriesViewer } from "@/components/series-viewer";
 import type { Advertisement, SeriesWithSeasons } from "@/lib/types";
-import { splitTags } from "@/lib/utils";
+import { isSafeHttpUrl, splitTags } from "@/lib/utils";
 
 interface SeriesDetailViewProps {
   series: SeriesWithSeasons;
@@ -100,9 +100,21 @@ export function SeriesDetailView({ series, ads }: SeriesDetailViewProps) {
                 </p>
               )}
 
-              <a href="#player" className="btn-primary mt-7">
-                <Play className="h-4 w-4 fill-current" /> Start Watching
-              </a>
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                {isSafeHttpUrl(series.official_watch_url) && (
+                  <a
+                    href={series.official_watch_url as string}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-primary"
+                  >
+                    <ExternalLink className="h-4 w-4" /> Watch officially
+                  </a>
+                )}
+                <a href="#player" className="btn-ghost">
+                  <Play className="h-4 w-4 fill-current" /> Start Watching
+                </a>
+              </div>
             </div>
           </div>
         </div>

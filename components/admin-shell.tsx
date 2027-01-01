@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
   Crown,
+  DownloadCloud,
   Film,
   LayoutDashboard,
   LogOut,
@@ -19,6 +20,7 @@ import { adminSignOutAction } from "@/lib/admin-actions";
 
 const navItems = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
+  { href: "/admin/tmdb", label: "TMDB Import", icon: DownloadCloud },
   { href: "/admin/movies", label: "Movies", icon: Film },
   { href: "/admin/series", label: "Series & Episodes", icon: Tv },
   { href: "/admin/categories", label: "Categories", icon: Tag },

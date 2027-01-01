@@ -1,7 +1,7 @@
 {
   "name": "VIPVideoZoneBD",
   "short_name": "VIPVideoZone",
-  "description": "Watch movies and series online — HD streaming and direct downloads.",
+  "description": "Discover movies and series — posters, ratings, trailers and where to watch in Bangladesh.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

@@ -2,14 +2,17 @@ import type { Metadata } from "next";
 import { Mail } from "lucide-react";
 import { InfoPage } from "@/components/info-page";
 
-export const metadata: Metadata = { title: "Contact" };
+export const metadata: Metadata = {
+  title: "Contact",
+  description: "Contact VIPVideoZoneBD about a title, a correction, or a copyright request.",
+};
 
 export default function ContactPage() {
   return (
     <InfoPage title="Contact Us" eyebrow="Get in touch">
       <p>
-        Have a question about a title, a broken external video link, or a content
-        request? Reach out to our team and we&apos;ll get back to you as soon as we can.
+        Have a question about a title, a correction, or a copyright request? Reach out
+        and we&apos;ll get back to you as soon as we can.
       </p>
       <div className="rounded-card border border-gold-500/25 bg-gold-500/10 p-5">
         <p className="text-xs font-bold uppercase tracking-wider text-gold-400">Email</p>
@@ -22,8 +25,7 @@ export default function ContactPage() {
         </a>
       </div>
       <p className="text-xs text-neutral-500">
-        When reporting a playback issue, please include the movie or episode title, your
-        device/browser and any error message you see.
+        Please include the title and the page link on this site so we can find it quickly.
       </p>
     </InfoPage>
   );

@@ -85,6 +85,9 @@ export interface Database {
           file_size: string | null;
           external_video_url: string | null;
           external_download_url: string | null;
+          tmdb_id: number | null;
+          tmdb_rating: number | null;
+          official_watch_url: string | null;
           status: ContentStatus;
           featured: boolean;
           created_at: string;
@@ -105,6 +108,9 @@ export interface Database {
           file_size?: string | null;
           external_video_url?: string | null;
           external_download_url?: string | null;
+          tmdb_id?: number | null;
+          tmdb_rating?: number | null;
+          official_watch_url?: string | null;
           status?: ContentStatus;
           featured?: boolean;
           created_at?: string;
@@ -125,6 +131,9 @@ export interface Database {
           file_size?: string | null;
           external_video_url?: string | null;
           external_download_url?: string | null;
+          tmdb_id?: number | null;
+          tmdb_rating?: number | null;
+          official_watch_url?: string | null;
           status?: ContentStatus;
           featured?: boolean;
           created_at?: string;
@@ -151,6 +160,9 @@ export interface Database {
           language: string | null;
           genre: string | null;
           release_year: number | null;
+          tmdb_id: number | null;
+          tmdb_rating: number | null;
+          official_watch_url: string | null;
           status: ContentStatus;
           created_at: string;
         };
@@ -163,6 +175,9 @@ export interface Database {
           language?: string | null;
           genre?: string | null;
           release_year?: number | null;
+          tmdb_id?: number | null;
+          tmdb_rating?: number | null;
+          official_watch_url?: string | null;
           status?: ContentStatus;
           created_at?: string;
         };
@@ -175,6 +190,9 @@ export interface Database {
           language?: string | null;
           genre?: string | null;
           release_year?: number | null;
+          tmdb_id?: number | null;
+          tmdb_rating?: number | null;
+          official_watch_url?: string | null;
           status?: ContentStatus;
           created_at?: string;
         };
