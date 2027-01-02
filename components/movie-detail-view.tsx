@@ -195,7 +195,7 @@ export function MovieDetailView({ movie, related, ads }: MovieDetailViewProps) {
             <div className="section-heading">
               <div>
                 <h2 className="section-title">
-                  You May Also <span className="text-gradient-gold">Like</span>
+                  You may also like
                 </h2>
                 <span className="accent-line" />
               </div>

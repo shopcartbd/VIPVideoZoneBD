@@ -60,7 +60,7 @@ export default function ProtectedAdminLayout({
     return (
       <div className="container-page flex min-h-[50vh] flex-col items-center justify-center gap-3 py-16 text-center">
         <ShieldAlert className="h-8 w-8 text-gold-400" />
-        <h1 className="font-display text-xl font-bold text-white">Administrator access required</h1>
+        <h1 className="font-display text-xl font-semibold text-white">Administrator access required</h1>
         <p className="max-w-sm text-sm text-neutral-400">
           Sign in with an account whose profile role is <code className="text-neutral-200">admin</code>.
         </p>

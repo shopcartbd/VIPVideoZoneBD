@@ -217,7 +217,7 @@ export function SiteHeader() {
     >
       <div className="container-page flex h-14 items-center gap-2 sm:h-16 sm:gap-4">
         <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="VIPVideoZoneBD — Home">
-          <span className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-crimson-500 shadow-[0_4px_14px_-6px_rgba(225,29,56,0.9)]">
+          <span className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-crimson-500">
             <Play className="ml-[1px] h-3.5 w-3.5 fill-white text-white" />
           </span>
           <span className="text-[15px] font-semibold tracking-[-0.015em] text-white">

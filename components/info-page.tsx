@@ -19,7 +19,7 @@ export function InfoPage({ title, eyebrow, children }: InfoPageProps) {
       </Link>
       <div className="mx-auto max-w-3xl">
         <span className="text-xs font-bold uppercase tracking-[0.2em] text-gold-400">{eyebrow}</span>
-        <h1 className="mt-2 font-display text-3xl font-semibold text-white sm:text-4xl">
+        <h1 className="mt-2 page-title">
           {title}
         </h1>
         <span className="accent-line" />

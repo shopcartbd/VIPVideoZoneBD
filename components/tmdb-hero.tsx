@@ -98,7 +98,7 @@ export function TmdbHero({ titles }: { titles: TmdbTitle[] }) {
               )}
             </div>
 
-            <h1 className="text-[26px] font-semibold leading-[1.1] tracking-[-0.02em] text-white sm:text-4xl lg:text-[42px]">
+            <h1 className="text-balance text-[26px] font-semibold leading-[1.1] tracking-[-0.02em] text-white sm:text-4xl lg:text-[42px]">
               {current.title}
             </h1>
 
