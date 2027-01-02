@@ -56,6 +56,11 @@ Movies & series streaming site built with **Next.js (App Router) + TypeScript + 
   opens the external download URL in a new tab
 - No fake impressions and no forced clicks — the ad is simply displayed; the
   countdown is never paused or skipped by the ad
+- **Sponsor step (two clicks):** the download button opens the sponsor / Adsterra
+  direct link in a new tab first; after the visitor returns, the same button
+  becomes **Download now** and opens the real external file. The link lives in
+  `site_settings.download_ad_link` (Admin → Download Settings) — set it empty
+  to remove the step without a redeploy. No pre-checked box, no auto-redirect
 - If the download ad is disabled, the countdown is 0, or **no active ad exists
   for the slot**, the download link is offered immediately with no delay
 - Pages are `noindex` and every external URL is validated as `http(s)`
@@ -159,7 +164,7 @@ and they must be present **before** the build (they are baked into the export).
 | `seasons` | Series seasons |
 | `episodes` | Episodes with external video/download URLs |
 | `advertisements` | Ad slots (`ad_code`, `placement`, `is_active`, `display_order`) |
-| `site_settings` | Public key/value site configuration (incl. download ad settings) |
+| `site_settings` | Public key/value site configuration (download ad flags, countdown, sponsor link) |
 
 **RLS model:** the public can read published content only
 (`status = 'published'`, active ads); only `role = 'admin'` users can write.

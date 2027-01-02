@@ -39,6 +39,7 @@ export default function EpisodeDownloadPage() {
       ]}
       downloadUrl={episode.external_download_url}
       downloadsEnabled={settings.adEnabled}
+      adLink={settings.adLink}
       countdown={settings.countdown}
       advertisements={advertisements}
       backHref={`/series/${seriesSlug}/?ep=${episode.episode_number}`}

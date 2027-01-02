@@ -7,6 +7,7 @@ import {
   CONTENT_STATUSES,
   DOWNLOAD_AD_COUNTDOWN_KEY,
   DOWNLOAD_AD_ENABLED_KEY,
+  DOWNLOAD_AD_LINK_KEY,
   type AdPlacement,
 } from "./admin-constants";
 import { isSafeHttpUrl } from "./utils";
@@ -635,9 +636,15 @@ export async function saveDownloadSettingsAction(
     if (!Number.isInteger(countdown) || countdown < 0 || countdown > 60) {
       throw new Error("Countdown must be a whole number between 0 and 60 seconds.");
     }
+    // Sponsor link for the first download click: empty = step removed.
+    const adLink = asString(form, "download_ad_link").trim();
+    if (adLink !== "" && !isSafeHttpUrl(adLink)) {
+      throw new Error("The sponsor download link must start with http:// or https://");
+    }
     const rows = [
       { setting_key: DOWNLOAD_AD_ENABLED_KEY, setting_value: String(enabled) },
       { setting_key: DOWNLOAD_AD_COUNTDOWN_KEY, setting_value: String(countdown) },
+      { setting_key: DOWNLOAD_AD_LINK_KEY, setting_value: adLink },
     ];
     for (const row of rows) {
       const { error } = await supabase

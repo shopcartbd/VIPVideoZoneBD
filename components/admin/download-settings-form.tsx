@@ -44,9 +44,23 @@ export function DownloadSettingsForm({ settings }: { settings: AdminSettings }) 
         />
       </Field>
 
+      <Field
+        label="Sponsor link (first download click)"
+        hint="Opened in a new tab when a visitor presses Download; after coming back, the second click opens the real file. Leave empty to remove the step."
+      >
+        <input
+          type="url"
+          name="download_ad_link"
+          placeholder="https://example.com/direct-link"
+          defaultValue={settings.downloadAdLink}
+          className={fieldClass}
+        />
+      </Field>
+
       <p className={labelClass + " font-normal normal-case tracking-normal text-neutral-500"}>
         The download interstitial ad uses the &ldquo;Download Interstitial&rdquo; placement
-        from the Advertisements page.
+        from the Advertisements page. The sponsor link above is an Adsterra
+        direct link / smartlink and is independent of that placement.
       </p>
 
       <button type="submit" disabled={pending} className="btn-primary">

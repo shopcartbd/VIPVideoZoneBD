@@ -40,6 +40,7 @@ export default function MovieDownloadPage() {
       ]}
       downloadUrl={movie.external_download_url}
       downloadsEnabled={settings.adEnabled}
+      adLink={settings.adLink}
       countdown={settings.countdown}
       advertisements={advertisements}
       backHref={`/movie/${movie.slug}/`}

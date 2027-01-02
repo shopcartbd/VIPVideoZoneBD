@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Heart, Sparkles } from "lucide-react";
+import { AdSlot } from "@/components/ad-slot";
 import { RomanceSection } from "@/components/romance-section";
 
 export const metadata: Metadata = {
@@ -80,6 +81,8 @@ export default function RomancePage() {
           </div>
         </div>
       </div>
+
+      <AdSlot placement="home_mid" />
 
       <RomanceSection />
     </div>

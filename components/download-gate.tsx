@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { ArrowLeft, Download, ExternalLink, ShieldCheck, TriangleAlert } from "lucide-react";
+import { ArrowLeft, Download, ShieldCheck, TriangleAlert } from "lucide-react";
 import { AdSlot } from "./ad-slot";
 import { DownloadCountdown } from "./download-countdown";
+import { DownloadLinkSteps } from "./download-link";
 import type { Advertisement } from "@/lib/types";
 import { isSafeHttpUrl } from "@/lib/utils";
 
@@ -16,6 +17,8 @@ export interface DownloadGateProps {
   downloadsEnabled: boolean;
   countdown: number;
   advertisements: Advertisement[];
+  /** Sponsor link opened on the first download click. */
+  adLink?: string | null;
   backHref: string;
   backLabel: string;
 }
@@ -37,6 +40,7 @@ export function DownloadGate({
   downloadsEnabled,
   countdown,
   advertisements,
+  adLink,
   backHref,
   backLabel,
 }: DownloadGateProps) {
@@ -110,22 +114,21 @@ export function DownloadGate({
                 </p>
               </div>
             ) : gated ? (
-              <DownloadCountdown seconds={countdown} downloadUrl={usableUrl} title={title} />
+              <DownloadCountdown
+                seconds={countdown}
+                downloadUrl={usableUrl}
+                title={title}
+                adLink={adLink}
+              />
             ) : (
               <div className="rounded-card border border-white/10 bg-ink-950 p-5">
                 <p className="text-sm font-semibold text-white">Your download link is ready</p>
                 <p className="mt-1 text-xs text-neutral-400">
                   The file is hosted on an external provider and opens in a new tab.
                 </p>
-                <a
-                  href={usableUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-gold mt-4 w-full justify-center text-sm"
-                >
-                  <Download className="h-4 w-4" /> Continue to Download
-                  <ExternalLink className="h-3.5 w-3.5" />
-                </a>
+                <div className="mt-4">
+                  <DownloadLinkSteps downloadUrl={usableUrl} adLink={adLink} title={title} />
+                </div>
               </div>
             )}
 
@@ -134,8 +137,8 @@ export function DownloadGate({
             <p className="flex items-start gap-1.5 text-[11px] leading-relaxed text-neutral-500">
               <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold-600" />
               VIPVideoZoneBD never stores video files. Downloads are served directly by an
-              authorized external host, and the advertisement above is only displayed — it
-              never needs to be clicked.
+              authorized external host, and the file only opens after your own click on
+              Download now — nothing is auto-downloaded or auto-clicked.
             </p>
           </div>
         </div>
