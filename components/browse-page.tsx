@@ -96,7 +96,7 @@ export async function BrowsePage({
   return (
     <div className="container-page pb-12 pt-6 sm:pt-8">
       <p className="eyebrow mb-1.5">{meta.eyebrow}</p>
-      <h1 className="font-display text-2xl font-bold text-white sm:text-3xl">{meta.title}</h1>
+      <h1 className="page-title">{meta.title}</h1>
       <p className="mt-2 max-w-2xl text-sm text-neutral-400">{meta.description}</p>
 
       <form
@@ -139,7 +139,7 @@ export async function BrowsePage({
 
       {result.titles.length === 0 ? (
         <div className="mt-12 rounded-card border border-line bg-white/[0.02] px-6 py-14 text-center">
-          <p className="font-display text-lg font-semibold text-white">No titles found</p>
+          <p className="section-title">No titles found</p>
           <p className="mx-auto mt-2 max-w-sm text-sm text-neutral-400">
             Nothing matches these filters right now. Try a different genre or year.
           </p>

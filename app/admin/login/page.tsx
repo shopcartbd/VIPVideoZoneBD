@@ -27,7 +27,7 @@ export default function AdminLoginPage() {
             <Crown className="h-7 w-7 text-white" />
           </span>
           <h1 className="mt-5 font-display text-2xl font-semibold text-white">
-            VIPVideoZoneBD <span className="text-gradient-gold">Admin</span>
+            VIPVideoZoneBD Admin
           </h1>
           <p className="mt-2 text-sm text-neutral-400">
             Sign in with your administrator account to manage content.

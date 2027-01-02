@@ -266,7 +266,14 @@ template:
 | Motion | 150–200ms, `cubic-bezier(.22,1,.36,1)`; everything disabled under `prefers-reduced-motion` |
 
 Layout building blocks live in `app/globals.css` (`btn-*`, `chip`, `card`,
-`skeleton`, `hscroll`, `eyebrow`) and `tailwind.config.ts`.
+`skeleton`, `hscroll`, `eyebrow`, `page-title`, `section-title`) and
+`tailwind.config.ts`.
+
+Rules the UI keeps to: no gradient text, no glow shadows, no blur orbs — depth
+comes from hairline borders and one shadow token. Every page header uses
+`page-title`, every section header uses `eyebrow` + `section-title`, and
+headings get `text-wrap: balance` globally. The Romance collection keeps the
+same system with a single rose accent line instead of its own visual language.
 
 **Speed decisions**
 - No webfonts, no icon packs beyond tree-shaken `lucide-react`, no CSS-in-JS.

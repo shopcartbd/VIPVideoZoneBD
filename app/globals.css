@@ -38,6 +38,17 @@ body {
   color: #fff;
 }
 
+/* Balanced line breaks in headings, tighter rag in paragraphs. */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
 /* Keyboard focus only — no ugly rings on mouse users. */
 :focus-visible {
   outline: 2px solid var(--accent);
@@ -82,6 +93,11 @@ body {
 
   .section-title {
     @apply font-sans text-[19px] font-semibold tracking-[-0.01em] text-white sm:text-[22px];
+  }
+
+  /* Page headers: one size, one weight, everywhere. */
+  .page-title {
+    @apply text-[26px] font-semibold leading-[1.15] tracking-[-0.02em] text-white sm:text-[32px];
   }
 
   .accent-line {
@@ -130,14 +146,6 @@ body {
     content: "";
     @apply absolute inset-0 -translate-x-full animate-shimmer bg-gradient-to-r from-transparent via-white/[0.07] to-transparent;
   }
-}
-
-/* Wordmark / heading accent: a quiet silver gradient, not a rainbow. */
-.text-gradient-gold {
-  background: linear-gradient(180deg, #ffffff 0%, #b7bdc9 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
 }
 
 .no-scrollbar {

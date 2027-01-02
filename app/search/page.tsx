@@ -30,9 +30,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
         <ArrowLeft className="h-3.5 w-3.5" /> Back to home
       </Link>
 
-      <h1 className="font-display text-2xl font-semibold text-white sm:text-3xl">
-        Search <span className="text-gradient-gold">Catalog</span>
-      </h1>
+      <h1 className="page-title">Search catalog</h1>
       <span className="accent-line" />
 
       <form action="/search/" method="get" role="search" className="mt-6 max-w-xl">

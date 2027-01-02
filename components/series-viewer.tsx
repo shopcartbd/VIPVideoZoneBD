@@ -194,7 +194,7 @@ export function SeriesViewer({ series, advertisements }: SeriesViewerProps) {
         <div className="section-heading flex-wrap">
           <div>
             <h2 className="section-title">
-              Episodes <span className="text-gradient-gold">({flatEpisodes.length})</span>
+              Episodes ({flatEpisodes.length})
             </h2>
             <span className="accent-line" />
           </div>

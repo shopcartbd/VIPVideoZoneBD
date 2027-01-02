@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, ExternalLink, Heart, Star } from "lucide-react";
 import { getRomanceTitles } from "@/lib/data";
@@ -7,8 +8,6 @@ import type { MovieWithCategory, SeriesWithSeasons } from "@/lib/types";
 import { MediaCard } from "./media-card";
 import { PosterImage } from "./poster-image";
 import { WatchlistButton } from "./watchlist";
-
-const SERIF = "Georgia, 'Times New Roman', 'Noto Serif Bengali', serif";
 
 type Filter = "all" | "movie" | "series";
 type Sort = "newest" | "rating" | "year";
@@ -99,16 +98,13 @@ function MetaBadges({ item }: { item: RomanceTitle }) {
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       {badges.map((badge) => (
-        <span
-          key={badge}
-          className="rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-1 text-[11px] font-medium text-neutral-200"
-        >
+        <span key={badge} className="chip">
           {badge}
         </span>
       ))}
       {typeof item.rating === "number" && item.rating > 0 && (
-        <span className="flex items-center gap-1 rounded-full border border-amber-300/30 bg-amber-400/10 px-2.5 py-1 text-[11px] font-semibold tabular-nums text-amber-300">
-          <Star className="h-3 w-3 fill-current" aria-hidden />
+        <span className="chip tabular-nums text-amber-300/90">
+          <Star className="h-2.5 w-2.5 fill-current" aria-hidden />
           {item.rating.toFixed(1)}
         </span>
       )}
@@ -120,73 +116,61 @@ function FeaturedSpotlight({ item }: { item: RomanceTitle }) {
   return (
     <section
       aria-label={`Featured romance: ${item.title}`}
-      className="relative mb-12 overflow-hidden rounded-[22px] border border-rose-400/25 bg-ink-900 shadow-[0_24px_60px_-32px_rgba(225,29,72,0.5)]"
+      className="card mb-10 overflow-hidden sm:mb-12"
     >
-      <div className="grid md:grid-cols-2">
-        <a
+      <div className="grid md:grid-cols-[minmax(0,42%)_minmax(0,58%)]">
+        <Link
           href={item.href}
-          className="group relative block aspect-[16/10] overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rose-400 md:aspect-auto md:min-h-[340px]"
+          className="group relative block aspect-[16/10] overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-crimson-500 md:aspect-auto md:min-h-[320px]"
         >
           <PosterImage
             src={item.backdropUrl ?? item.posterUrl}
             alt={item.title}
             loading="eager"
-            className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-soft motion-safe:group-hover:scale-[1.04]"
+            className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-soft motion-safe:group-hover:scale-[1.03]"
           />
           <span
             aria-hidden
-            className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent md:bg-gradient-to-r md:from-transparent md:to-ink-900/40"
+            className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent"
           />
-          <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-rose-600/90 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-white backdrop-blur-sm">
-            <Heart className="h-3 w-3 fill-current" aria-hidden />
-            Featured love story
+          <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded bg-black/70 px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-white backdrop-blur-sm">
+            <Heart className="h-3 w-3 fill-rose-400 text-rose-400" aria-hidden />
+            Featured
           </span>
-        </a>
+        </Link>
 
-        <div className="relative flex flex-col justify-center px-6 py-7 sm:px-8">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-rose-500/15 blur-3xl"
-          />
-          <div className="relative">
-            <MetaBadges item={item} />
-            <h2
-              className="mt-3 text-3xl font-bold italic leading-tight text-white sm:text-4xl"
-              style={{ fontFamily: SERIF }}
+        <div className="flex flex-col justify-center px-5 py-6 sm:px-8 sm:py-8">
+          <MetaBadges item={item} />
+          <h2 className="mt-3 text-[22px] font-semibold leading-tight tracking-[-0.01em] text-white sm:text-[26px]">
+            <Link
+              href={item.href}
+              className="outline-none transition-colors hover:text-rose-200 focus-visible:ring-2 focus-visible:ring-crimson-500"
             >
+              {item.title}
+            </Link>
+          </h2>
+          {item.description && (
+            <p className="mt-2.5 line-clamp-3 text-sm leading-relaxed text-neutral-400">
+              {item.description}
+            </p>
+          )}
+          <div className="mt-5 flex flex-wrap items-center gap-2">
+            {item.officialWatchUrl && (
               <a
-                href={item.href}
-                className="outline-none transition-colors hover:text-rose-200 focus-visible:ring-2 focus-visible:ring-rose-400"
+                href={item.officialWatchUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-primary"
               >
-                {item.title}
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+                Watch officially
               </a>
-            </h2>
-            {item.description && (
-              <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-neutral-300">
-                {item.description}
-              </p>
             )}
-            <div className="mt-6 flex flex-wrap items-center gap-2.5">
-              {item.officialWatchUrl && (
-                <a
-                  href={item.officialWatchUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex h-11 items-center gap-2 rounded-full bg-rose-600 px-5 text-sm font-semibold text-white shadow-[0_10px_28px_-10px_rgba(225,29,72,0.8)] outline-none transition-colors hover:bg-rose-500 focus-visible:ring-2 focus-visible:ring-rose-300"
-                >
-                  <ExternalLink className="h-4 w-4" aria-hidden />
-                  Watch officially
-                </a>
-              )}
-              <a
-                href={item.href}
-                className="inline-flex h-11 items-center gap-1.5 rounded-full border border-line bg-white/[0.04] px-5 text-sm font-semibold text-white outline-none transition-colors hover:border-rose-400/50 hover:bg-white/[0.08] focus-visible:ring-2 focus-visible:ring-rose-400"
-              >
-                Details
-                <ArrowRight className="h-4 w-4" aria-hidden />
-              </a>
-              <WatchlistButton item={watchItem(item)} large />
-            </div>
+            <Link href={item.href} className="btn-ghost">
+              Details
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+            </Link>
+            <WatchlistButton item={watchItem(item)} large />
           </div>
         </div>
       </div>
@@ -196,7 +180,7 @@ function FeaturedSpotlight({ item }: { item: RomanceTitle }) {
 
 function RomanceCard({ item, index }: { item: RomanceTitle; index: number }) {
   return (
-    <div className="transition-transform duration-300 ease-soft motion-safe:hover:-translate-y-1">
+    <div>
       <MediaCard
         href={item.href}
         title={item.title}
@@ -216,9 +200,9 @@ function RomanceCard({ item, index }: { item: RomanceTitle; index: number }) {
           href={item.officialWatchUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-2 flex items-center justify-center gap-1.5 rounded-full border border-rose-400/30 bg-rose-500/[0.08] px-3 py-1.5 text-[11px] font-semibold text-rose-100 outline-none transition-colors hover:border-rose-400/60 hover:bg-rose-500/20 focus-visible:ring-2 focus-visible:ring-rose-400"
+          className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-neutral-500 outline-none transition-colors hover:text-neutral-200 focus-visible:ring-2 focus-visible:ring-crimson-500"
         >
-          <ExternalLink className="h-3 w-3" aria-hidden /> Watch officially
+          <ExternalLink className="h-2.5 w-2.5" aria-hidden /> Watch officially
         </a>
       )}
     </div>
@@ -227,40 +211,24 @@ function RomanceCard({ item, index }: { item: RomanceTitle; index: number }) {
 
 function EmptyState() {
   return (
-    <div className="relative overflow-hidden rounded-[22px] border border-rose-400/20 bg-[radial-gradient(90%_150%_at_50%_-30%,rgba(244,63,94,0.22),transparent_60%),linear-gradient(160deg,#1d0a12,#0a0b0e_70%)] px-6 py-16 text-center sm:py-20">
-      <Heart aria-hidden className="pointer-events-none absolute left-8 top-8 h-8 w-8 -rotate-12 text-rose-400/20" />
-      <Heart aria-hidden className="pointer-events-none absolute bottom-10 right-10 h-12 w-12 rotate-12 text-rose-400/15" />
-      <Heart aria-hidden className="pointer-events-none absolute right-1/4 top-6 h-5 w-5 rotate-6 text-pink-300/25" />
-      <div className="relative mx-auto flex max-w-md flex-col items-center">
-        <span className="relative flex h-20 w-20 items-center justify-center">
-          <span aria-hidden className="absolute inset-0 rounded-full border border-rose-400/30" />
-          <span aria-hidden className="absolute inset-2 rounded-full bg-rose-500/15" />
-          <Heart className="relative h-9 w-9 fill-rose-500/30 text-rose-400" aria-hidden />
+    <div className="card px-6 py-14 text-center sm:py-16">
+      <div className="mx-auto flex max-w-md flex-col items-center">
+        <span className="flex h-14 w-14 items-center justify-center rounded-full border border-line bg-white/[0.03]">
+          <Heart className="h-6 w-6 text-rose-400/80" aria-hidden />
         </span>
-        <h2
-          className="mt-6 text-2xl font-bold italic text-white sm:text-3xl"
-          style={{ fontFamily: SERIF }}
-        >
-          Romantic picks are on the way
-        </h2>
-        <p className="mt-3 text-sm leading-relaxed text-neutral-400">
-          We are hand-picking love stories for this corner of the site.
-          Check back soon — meanwhile, explore what everyone is watching now.
+        <h2 className="mt-5 section-title">Romantic picks are on the way</h2>
+        <p className="mt-2.5 text-sm leading-relaxed text-neutral-400">
+          We are hand-picking love stories for this corner of the site. Check
+          back soon — meanwhile, explore what everyone is watching now.
         </p>
-        <div className="mt-7 flex flex-wrap justify-center gap-2.5">
-          <a
-            href="/browse/trending/"
-            className="inline-flex h-11 items-center gap-2 rounded-full bg-rose-600 px-5 text-sm font-semibold text-white outline-none transition-colors hover:bg-rose-500 focus-visible:ring-2 focus-visible:ring-rose-300"
-          >
+        <div className="mt-6 flex flex-wrap justify-center gap-2">
+          <Link href="/browse/trending/" className="btn-primary">
             See trending titles
-            <ArrowRight className="h-4 w-4" aria-hidden />
-          </a>
-          <a
-            href="/browse/movies/"
-            className="inline-flex h-11 items-center rounded-full border border-line bg-white/[0.04] px-5 text-sm font-semibold text-white outline-none transition-colors hover:border-rose-400/50 hover:bg-white/[0.08] focus-visible:ring-2 focus-visible:ring-rose-400"
-          >
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+          </Link>
+          <Link href="/browse/movies/" className="btn-ghost">
             Browse movies
-          </a>
+          </Link>
         </div>
       </div>
     </div>
@@ -270,22 +238,22 @@ function EmptyState() {
 function LoadingSkeleton() {
   return (
     <div aria-label="Loading romantic titles" aria-busy="true">
-      <div className="mb-12 grid overflow-hidden rounded-[22px] border border-line bg-ink-900 md:grid-cols-2">
-        <div className="skeleton aspect-[16/10] rounded-none md:aspect-auto md:min-h-[340px]" />
-        <div className="space-y-3 px-6 py-8 sm:px-8">
+      <div className="mb-10 grid overflow-hidden rounded-card border border-line bg-ink-900 md:grid-cols-[minmax(0,42%)_minmax(0,58%)]">
+        <div className="skeleton aspect-[16/10] rounded-none md:aspect-auto md:min-h-[320px]" />
+        <div className="space-y-3 px-6 py-8">
           <div className="skeleton h-6 w-40 rounded-full" />
-          <div className="skeleton h-10 w-3/4" />
+          <div className="skeleton h-8 w-3/4" />
           <div className="skeleton h-3.5 w-full" />
           <div className="skeleton h-3.5 w-5/6" />
-          <div className="flex gap-2.5 pt-3">
-            <div className="skeleton h-11 w-40 rounded-full" />
-            <div className="skeleton h-11 w-28 rounded-full" />
+          <div className="flex gap-2 pt-3">
+            <div className="skeleton h-10 w-36 rounded-btn" />
+            <div className="skeleton h-10 w-24 rounded-btn" />
           </div>
         </div>
       </div>
       <div className="mb-6 flex gap-2">
         {Array.from({ length: 3 }).map((_, i) => (
-          <div key={i} className="skeleton h-9 w-24 rounded-full" />
+          <div key={i} className="skeleton h-9 w-24 rounded-btn" />
         ))}
       </div>
       <div className="grid grid-cols-3 gap-x-3 gap-y-6 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6">
@@ -356,7 +324,7 @@ export function RomanceSection() {
   const [featured, ...rest] = visible;
 
   const chips: { value: Filter; label: string; count: number }[] = [
-    { value: "all", label: "All love stories", count: counts.all },
+    { value: "all", label: "All", count: counts.all },
     { value: "movie", label: "Movies", count: counts.movie },
     { value: "series", label: "Series", count: counts.series },
   ];
@@ -366,7 +334,7 @@ export function RomanceSection() {
       {featured && <FeaturedSpotlight item={featured} />}
 
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter romantic titles">
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter romantic titles">
           {chips.map((chip) => {
             const active = filter === chip.value;
             return (
@@ -375,16 +343,16 @@ export function RomanceSection() {
                 type="button"
                 onClick={() => setFilter(chip.value)}
                 aria-pressed={active}
-                className={`inline-flex h-9 items-center gap-1.5 rounded-full border px-4 text-[13px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-rose-400 ${
+                className={`inline-flex h-9 items-center gap-1.5 rounded-btn border px-3.5 text-[13px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-crimson-500 ${
                   active
-                    ? "border-rose-500 bg-rose-600 text-white shadow-[0_8px_24px_-10px_rgba(225,29,72,0.9)]"
-                    : "border-line bg-white/[0.04] text-neutral-300 hover:border-rose-400/50 hover:text-white"
+                    ? "border-white bg-white text-ink-950"
+                    : "border-line bg-white/[0.04] text-neutral-300 hover:border-line-strong hover:text-white"
                 }`}
               >
                 {chip.label}
                 <span
-                  className={`rounded-full px-1.5 text-[11px] tabular-nums ${
-                    active ? "bg-white/20 text-white" : "bg-white/[0.07] text-neutral-400"
+                  className={`text-[11px] tabular-nums ${
+                    active ? "text-ink-950/60" : "text-neutral-500"
                   }`}
                 >
                   {chip.count}
@@ -394,12 +362,12 @@ export function RomanceSection() {
           })}
         </div>
 
-        <label className="flex items-center gap-2 text-[13px] text-neutral-400">
+        <label className="flex items-center gap-2 text-[12px] text-neutral-500">
           Sort
           <select
             value={sort}
             onChange={(event) => setSort(event.target.value as Sort)}
-            className="h-9 rounded-full border border-line bg-ink-900 px-3 text-[13px] font-medium text-neutral-100 outline-none transition-colors hover:border-rose-400/50 focus-visible:ring-2 focus-visible:ring-rose-400"
+            className="h-9 rounded-btn border border-line bg-ink-900 px-2.5 text-[13px] font-medium text-neutral-100 outline-none transition-colors hover:border-line-strong focus-visible:ring-2 focus-visible:ring-crimson-500"
           >
             <option value="newest">Newest first</option>
             <option value="rating">Top rated</option>
@@ -409,21 +377,20 @@ export function RomanceSection() {
       </div>
 
       {visible.length === 0 ? (
-        <p className="rounded-card border border-line bg-ink-900 px-6 py-12 text-center text-sm text-neutral-400">
+        <p className="card px-6 py-12 text-center text-sm text-neutral-400">
           No {filter === "movie" ? "romantic movies" : "romantic series"} here
           yet — try another tab above.
         </p>
       ) : rest.length > 0 ? (
         <section aria-label="More romantic titles">
-          <div className="mb-5 flex items-center gap-3">
-            <h2
-              className="text-xl font-bold italic text-white sm:text-2xl"
-              style={{ fontFamily: SERIF }}
-            >
-              More love stories
-            </h2>
-            <span aria-hidden className="h-px flex-1 bg-gradient-to-r from-rose-500/50 to-transparent" />
-            <Heart className="h-4 w-4 fill-rose-500/40 text-rose-400" aria-hidden />
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow mb-1.5">The rest of the shelf</p>
+              <h2 className="section-title">More love stories</h2>
+            </div>
+            <span className="text-[12px] tabular-nums text-neutral-500">
+              {rest.length} {rest.length === 1 ? "title" : "titles"}
+            </span>
           </div>
           <div className="grid grid-cols-3 gap-x-3 gap-y-7 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6">
             {rest.map((item, index) => (
