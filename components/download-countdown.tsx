@@ -2,11 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { CheckCircle2, Download, Timer } from "lucide-react";
+import { DownloadLinkSteps } from "./download-link";
 
 interface DownloadCountdownProps {
   seconds: number;
   downloadUrl: string;
   title: string;
+  /** Sponsor link opened on the first download click (see DownloadLinkSteps). */
+  adLink?: string | null;
 }
 
 /**
@@ -17,7 +20,7 @@ interface DownloadCountdownProps {
  * "Continue to Download" action only exists once the countdown has finished —
  * no hidden link, no fake ad impressions, no forced clicks.
  */
-export function DownloadCountdown({ seconds, downloadUrl, title }: DownloadCountdownProps) {
+export function DownloadCountdown({ seconds, downloadUrl, title, adLink }: DownloadCountdownProps) {
   const [remaining, setRemaining] = useState(seconds);
 
   useEffect(() => {
@@ -50,15 +53,9 @@ export function DownloadCountdown({ seconds, downloadUrl, title }: DownloadCount
           <p className="mt-1 text-xs text-neutral-400">
             The file is hosted on an external provider and opens in a new tab.
           </p>
-          <a
-            href={downloadUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-gold mt-4 w-full justify-center text-sm"
-            aria-label={`Continue to download ${title}`}
-          >
-            <Download className="h-4 w-4" /> Continue to Download
-          </a>
+          <div className="mt-4">
+            <DownloadLinkSteps downloadUrl={downloadUrl} adLink={adLink} title={title} />
+          </div>
         </div>
       ) : (
         <div>

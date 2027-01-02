@@ -3,9 +3,11 @@
 import { getSupabaseClient } from "./supabase/client";
 import type { Database } from "./supabase/database.types";
 import {
+  DEFAULT_DOWNLOAD_AD_LINK,
   DEFAULT_DOWNLOAD_COUNTDOWN,
   DOWNLOAD_AD_COUNTDOWN_KEY,
   DOWNLOAD_AD_ENABLED_KEY,
+  DOWNLOAD_AD_LINK_KEY,
 } from "./admin-constants";
 import type {
   Advertisement,
@@ -24,6 +26,8 @@ type EpisodeRow = Database["public"]["Tables"]["episodes"]["Row"];
 export interface AdminSettings {
   downloadAdEnabled: boolean;
   downloadCountdown: number;
+  /** Sponsor direct link for the first download click ("" = none). */
+  downloadAdLink: string;
 }
 
 /** Reads all content inclusively (drafts + published) — call only after requireAdmin(). */
@@ -39,6 +43,7 @@ export async function getAdminCatalog() {
       settings: {
         downloadAdEnabled: false,
         downloadCountdown: DEFAULT_DOWNLOAD_COUNTDOWN,
+        downloadAdLink: DEFAULT_DOWNLOAD_AD_LINK,
       } as AdminSettings,
       stats: { movies: 0, series: 0, episodes: 0, categories: 0, downloads: 0, activeAds: 0 },
       isConfigured: false,
@@ -110,6 +115,8 @@ export async function getAdminCatalog() {
       Number.isFinite(countdownValue) && countdownValue >= 0
         ? Math.floor(countdownValue)
         : DEFAULT_DOWNLOAD_COUNTDOWN,
+    downloadAdLink:
+      settingsMap.get(DOWNLOAD_AD_LINK_KEY) ?? DEFAULT_DOWNLOAD_AD_LINK,
   };
 
   return {
